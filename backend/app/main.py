@@ -133,6 +133,20 @@ async def root():
     return {"message": "Balochi-Latain AI Translation API is running."}
 
 
+@app.get("/status", tags=["Health"])
+async def status_check():
+    """Returns whether the translation model is loaded and ready."""
+    ready = (
+        translator_service._model is not None
+        and translator_service._tokenizer is not None
+        and translator_service._load_error is None
+    )
+    return {
+        "ready": ready,
+        "error": translator_service._load_error,
+    }
+
+
 @app.post("/translate", response_model=TranslationResponse, tags=["Translation"])
 async def translate_text(
     request: TranslationRequest,

@@ -101,38 +101,58 @@ const Dashboard: React.FC = () => {
   const handleTranslate = async () => {
     if (!currentSourceText.trim() || isLoading || charOverLimit) return;
 
-    // Capture text now and clear input immediately so UX feels instant
+    // Capture text and direction now; clear input so UX feels instant
     const sourceText = currentSourceText;
+    const direction = detectedLang === 'English' ? 'bal' : 'en';
     setSourceText('');
     if (textareaRef.current) textareaRef.current.style.height = 'auto';
     setIsLoading(true);
     setError('');
 
-    try {
-      const direction = detectedLang === 'English' ? 'bal' : 'en';
-      const res = await apiClient.post('/translate', { text: sourceText, direction });
+    const MAX_RETRIES = 3;
+    const RETRY_DELAY_MS = 2000;
 
-      const translatedText: string = res.data?.result ?? '';
-      if (!translatedText) throw new Error('Empty response from translation service.');
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        const res = await apiClient.post('/translate', { text: sourceText, direction });
 
-      // Only add to history once we have a real result — avoids ID-tracking bugs
-      addTranslationToHistory({
-        name: sourceText.slice(0, 40) + (sourceText.length > 40 ? '…' : ''),
-        sourceText,
-        translatedText,
-      });
-    } catch (err: any) {
-      // Restore the text so the user can retry without retyping
-      setSourceText(sourceText);
-      setError(
-        err.response?.data?.message ||
-        err.response?.data?.detail ||
-        err.message ||
-        'Translation failed. Please try again.'
-      );
-    } finally {
-      setIsLoading(false);
+        const translatedText: string = res.data?.result ?? '';
+        if (!translatedText) throw new Error('Empty response from translation service.');
+
+        // Only add to history once we have a real result
+        addTranslationToHistory({
+          name: sourceText.slice(0, 40) + (sourceText.length > 40 ? '…' : ''),
+          sourceText,
+          translatedText,
+        });
+        setIsLoading(false);
+        return; // success — exit the retry loop
+      } catch (err: any) {
+        const isNetworkError = !err.response; // Axios network error (no HTTP response)
+        const isServerBusy =
+          err.response?.status === 503 || err.response?.status === 502;
+
+        if ((isNetworkError || isServerBusy) && attempt < MAX_RETRIES) {
+          // Backend may still be loading model — wait and retry silently
+          await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+          continue;
+        }
+
+        // Final failure — restore input and show error
+        setSourceText(sourceText);
+        setError(
+          err.response?.data?.message ||
+          err.response?.data?.detail ||
+          (isNetworkError
+            ? `Backend is starting up — please try again in a few seconds.`
+            : err.message) ||
+          'Translation failed. Please try again.'
+        );
+        break;
+      }
     }
+
+    setIsLoading(false);
   };
 
   const handleCopy = async (text: string, id: number) => {
