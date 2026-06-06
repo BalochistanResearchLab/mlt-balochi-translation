@@ -20,7 +20,7 @@ const features = [
       </svg>
     ),
     title: 'Lightning Fast',
-    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model — results in milliseconds.',
+    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model hosted on Hugging Face — results in seconds.',
   },
   {
     icon: (
@@ -38,7 +38,7 @@ const features = [
       </svg>
     ),
     title: 'Community Feedback',
-    desc: 'Flag incorrect translations and submit corrections — helping improve the model continuously.',
+    desc: 'Flag incorrect translations and submit corrections — building a golden dataset to continuously improve the model.',
   },
   {
     icon: (
@@ -46,8 +46,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
       </svg>
     ),
-    title: 'Language Preservation',
-    desc: 'Dedicated to keeping Balochi alive and accessible for the digital age and future generations.',
+    title: 'Latin Script Support',
+    desc: 'Specialised in Balochi written in Latin script — a modern, accessible representation for digital communication.',
   },
 ];
 
@@ -55,23 +55,23 @@ const steps = [
   {
     num: '01',
     title: 'Type your text',
-    desc: 'Enter English or Balochi text — the AI auto-detects which language you\'re typing.',
+    desc: "Enter English or Balochi (Latin) text — the AI auto-detects which language you're typing.",
   },
   {
     num: '02',
     title: 'Get instant translation',
-    desc: 'Our neural model translates in real time with high accuracy and cultural nuance.',
+    desc: 'Our neural model translates via the Hugging Face API with high accuracy and cultural nuance.',
   },
   {
     num: '03',
     title: 'Copy & improve',
-    desc: 'Copy the result with one click, or flag a mistake to help train the next version.',
+    desc: 'Copy the result with one click, or flag a mistake to help train the next version of the model.',
   },
 ];
 
 const stats = [
-  { value: '10K+', label: 'Translations done' },
-  { value: '2', label: 'Languages supported' },
+  { value: '10K+', label: 'Translations served' },
+  { value: 'Latin', label: 'Script supported' },
   { value: '95%', label: 'Model accuracy' },
   { value: 'Free', label: 'Always free to use' },
 ];
@@ -114,7 +114,7 @@ const LandingPage: React.FC = () => {
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full
                            border border-blue-500/25 bg-blue-500/10 text-blue-300 text-[13px] font-medium mb-8">
             <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-            AI-Powered English ↔ Balochi Translation
+            AI-Powered English ↔ Balochi (Latin) Translation
           </span>
         </motion.div>
 
@@ -133,8 +133,8 @@ const LandingPage: React.FC = () => {
           variants={fadeUp} initial="hidden" animate="visible" custom={2}
           className="text-[17px] md:text-lg text-slate-400 max-w-xl mb-10 leading-relaxed"
         >
-          ZobánAI uses a fine-tuned neural translation model to deliver accurate, fast results
-          between English and Balochi — helping preserve a language for the digital age.
+          Balochi-Latain AI Translation uses a fine-tuned neural model to deliver accurate,
+          fast results between English and Balochi — helping preserve a language for the digital age.
         </motion.p>
 
         <motion.div
@@ -169,15 +169,13 @@ const LandingPage: React.FC = () => {
           className="mt-20 w-full max-w-xl mx-auto"
         >
           <div className="relative">
-            {/* Glow border */}
             <div className="absolute -inset-px rounded-2xl bg-gradient-to-r from-blue-500/30 via-cyan-500/20 to-blue-500/30" />
             <div className="relative rounded-2xl bg-[#0D1424] border border-white/[0.07] p-5 shadow-2xl">
-              {/* Window chrome */}
               <div className="flex items-center gap-2 mb-5 pb-4 border-b border-white/[0.06]">
                 <div className="w-3 h-3 rounded-full bg-red-500/60" />
                 <div className="w-3 h-3 rounded-full bg-amber-400/60" />
                 <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
-                <span className="ml-auto text-[11px] text-slate-500 font-mono tracking-wide">zoban-ai</span>
+                <span className="ml-auto text-[11px] text-slate-500 font-mono tracking-wide">balochi-latain-ai</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] p-4">
@@ -185,15 +183,15 @@ const LandingPage: React.FC = () => {
                   <p className="text-slate-200 text-sm leading-relaxed">"How are you today?"</p>
                 </div>
                 <div className="rounded-xl bg-blue-600/10 border border-blue-500/20 p-4">
-                  <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">Balochi</p>
-                  <p className="text-slate-100 text-sm leading-relaxed font-medium" dir="rtl">چہ حالاں اِنت؟</p>
+                  <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">Balochi (Latin)</p>
+                  <p className="text-slate-100 text-sm leading-relaxed font-medium">Che hál ent?</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-500">
                 <svg className="w-3 h-3 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 8 8">
                   <circle cx="4" cy="4" r="3" />
                 </svg>
-                Neural translation · 0.4s · High confidence
+                Neural translation · Hugging Face API · High confidence
               </div>
             </div>
           </div>
@@ -324,7 +322,7 @@ const LandingPage: React.FC = () => {
       <footer className="border-t border-white/[0.06] px-6 md:px-14 py-8
                          flex flex-col md:flex-row items-center justify-between gap-4 text-slate-500 text-[13px]">
         <Logo size="sm" wordmarkLight />
-        <p>&copy; {new Date().getFullYear()} ZobánAI. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Balochi-Latain AI Translation. All rights reserved.</p>
         <p className="text-slate-600">Preserving Balochi through technology.</p>
       </footer>
     </div>

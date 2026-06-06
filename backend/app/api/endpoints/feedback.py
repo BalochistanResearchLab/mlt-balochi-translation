@@ -1,53 +1,88 @@
+"""
+POST /feedback — submit a translation correction.
+GET  /feedback — list all submissions (no auth required for now; add
+                 IP-rate-limiting or admin auth before going to prod).
+"""
+
 from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
 from app.core.database import get_db
-from app.schemas.feedback_schemas import FeedbackCreate, FeedbackResponse, FeedbackUpdate
-from app.models.models import Feedback, User, Translation
-from app.core.security import get_current_user, get_current_active_admin_user
+from app.models.models import Feedback
+from app.schemas.feedback_schemas import (
+    FeedbackCreate,
+    FeedbackResponse,
+    FeedbackUpdate,
+)
 
 router = APIRouter()
 
-@router.post("/", response_model=FeedbackResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/",
+    response_model=FeedbackResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit a translation correction",
+)
 def submit_feedback(
-    feedback_request: FeedbackCreate,
+    payload: FeedbackCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    translation = db.query(Translation).filter(Translation.id == feedback_request.translation_id).first()
-    if not translation:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Translation not found")
+) -> Feedback:
+    """
+    Accept a user correction and persist it to the feedback table.
 
-    db_feedback = Feedback(
-        user_id=current_user.id,
-        translation_id=feedback_request.translation_id,
-        original_text=feedback_request.original_text,
-        corrected_text=feedback_request.corrected_text
+    This endpoint requires no authentication so that anonymous visitors
+    can contribute to the golden dataset.
+    """
+    record = Feedback(
+        input_text=payload.input_text,
+        output_text=payload.output_text,
+        user_correction=payload.user_correction,
+        issue_category=payload.issue_category,
     )
-    db.add(db_feedback)
+    db.add(record)
     db.commit()
-    db.refresh(db_feedback)
-    return db_feedback
+    db.refresh(record)
+    return record
 
-@router.get("/", response_model=List[FeedbackResponse])
-def get_all_feedback(
+
+@router.get(
+    "/",
+    response_model=List[FeedbackResponse],
+    summary="List all feedback submissions",
+)
+def list_feedback(
+    skip: int = 0,
+    limit: int = 100,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_admin_user) # Admin-only access
-):
-    return db.query(Feedback).all()
+) -> List[Feedback]:
+    """Return paginated feedback records, newest first."""
+    return (
+        db.query(Feedback)
+        .order_by(Feedback.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
-@router.patch("/{feedback_id}", response_model=FeedbackResponse)
-def toggle_feedback_approval(
+
+@router.delete(
+    "/{feedback_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a feedback record",
+)
+def delete_feedback(
     feedback_id: int,
-    feedback_update: FeedbackUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_admin_user) # Admin-only access
-):
-    db_feedback = db.query(Feedback).filter(Feedback.id == feedback_id).first()
-    if not db_feedback:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Feedback not found")
-
-    db_feedback.is_approved = feedback_update.is_approved
+) -> None:
+    """Remove a single feedback entry by ID."""
+    record = db.query(Feedback).filter(Feedback.id == feedback_id).first()
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Feedback record {feedback_id} not found.",
+        )
+    db.delete(record)
     db.commit()
-    db.refresh(db_feedback)
-    return db_feedback

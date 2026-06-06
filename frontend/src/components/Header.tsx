@@ -31,7 +31,7 @@ const Header: React.FC<HeaderProps> = ({ onToggleHistory, isHistoryOpen }) => {
       {/* Center label (desktop only) */}
       <div className="hidden md:flex items-center gap-2 text-sm text-gray-400 font-medium">
         <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-        AI Translator · English ↔ Balochi
+        AI Translator · English ↔ Balochi (Latin)
       </div>
 
       {/* Right: history toggle */}

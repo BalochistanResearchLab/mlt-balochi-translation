@@ -11,6 +11,17 @@ interface FeedbackModalProps {
   onFeedbackSubmitted: () => void;
 }
 
+const ISSUE_CATEGORIES = [
+  { value: 'wrong_translation', label: 'Wrong translation' },
+  { value: 'grammar_error',     label: 'Grammar error' },
+  { value: 'missing_word',      label: 'Missing word / phrase' },
+  { value: 'extra_word',        label: 'Extra word / phrase' },
+  { value: 'wrong_direction',   label: 'Wrong language direction' },
+  { value: 'other',             label: 'Other' },
+] as const;
+
+type IssueCategory = typeof ISSUE_CATEGORIES[number]['value'];
+
 const FeedbackModal: React.FC<FeedbackModalProps> = ({
   isOpen,
   onClose,
@@ -19,42 +30,47 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onFeedbackSubmitted,
 }) => {
   const { translationHistory } = useTranslationStore();
-  const [correctedText, setCorrectedText] = useState('');
-  const [comment, setComment] = useState('');
+  const [userCorrection, setUserCorrection] = useState('');
+  const [issueCategory, setIssueCategory] = useState<IssueCategory>('wrong_translation');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const aiTranslation = translationHistory.find((e) => e.id === translationId)?.translatedText || '';
+  const aiTranslation =
+    translationHistory.find((e) => e.id === translationId)?.translatedText || '';
 
   const handleClose = () => {
     setError('');
     setSuccess(false);
-    setCorrectedText('');
-    setComment('');
+    setUserCorrection('');
+    setIssueCategory('wrong_translation');
     onClose();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!correctedText.trim()) {
+    if (!userCorrection.trim()) {
       setError('Please provide a corrected translation.');
       return;
     }
     setIsSubmitting(true);
     try {
       await apiClient.post('/feedback/', {
-        translation_id: translationId,
-        original_text: originalText,
-        corrected_text: correctedText,
-        comment,
+        input_text: originalText,
+        output_text: aiTranslation,
+        user_correction: userCorrection,
+        issue_category: issueCategory,
       });
       setSuccess(true);
       onFeedbackSubmitted();
       setTimeout(handleClose, 2800);
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to submit feedback. Please try again.');
+      setError(
+        err.response?.data?.detail ||
+        err.response?.data?.message ||
+        'Failed to submit feedback. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -83,6 +99,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
           >
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md pointer-events-auto
                             border border-gray-100 overflow-hidden">
+
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
                 <div className="flex items-center gap-3">
@@ -123,14 +140,14 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Read-only comparison */}
+                    {/* Read-only translation comparison */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
                           Original text
                         </label>
                         <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 leading-relaxed min-h-[64px]">
-                          {originalText}
+                          {originalText || <span className="text-gray-300 italic">Not available</span>}
                         </div>
                       </div>
                       <div>
@@ -143,6 +160,29 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       </div>
                     </div>
 
+                    {/* Issue category */}
+                    <div>
+                      <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">
+                        Issue type
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {ISSUE_CATEGORIES.map((cat) => (
+                          <button
+                            key={cat.value}
+                            type="button"
+                            onClick={() => setIssueCategory(cat.value)}
+                            className={`px-3 py-2 rounded-xl text-[12px] font-medium border text-left transition-all duration-150
+                              ${issueCategory === cat.value
+                                ? 'bg-blue-50 border-blue-300 text-blue-700'
+                                : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                              }`}
+                          >
+                            {cat.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     {/* Correction */}
                     <div>
                       <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">
@@ -150,26 +190,10 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       </label>
                       <textarea
                         rows={3}
-                        value={correctedText}
-                        onChange={(e) => setCorrectedText(e.target.value)}
+                        value={userCorrection}
+                        onChange={(e) => setUserCorrection(e.target.value)}
                         placeholder="Enter the correct translation…"
                         required
-                        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900
-                                   focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400
-                                   resize-none placeholder-gray-300 transition-shadow"
-                      />
-                    </div>
-
-                    {/* Optional comment */}
-                    <div>
-                      <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">
-                        Notes <span className="text-gray-300 font-normal">(optional)</span>
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        placeholder="Any additional context about the correction…"
                         className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900
                                    focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400
                                    resize-none placeholder-gray-300 transition-shadow"
@@ -195,7 +219,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       </button>
                       <button
                         type="submit"
-                        disabled={isSubmitting || !correctedText.trim()}
+                        disabled={isSubmitting || !userCorrection.trim()}
                         className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500
                                    text-white text-sm font-semibold shadow-md shadow-blue-200
                                    hover:from-blue-500 hover:to-blue-400 transition-all duration-200
