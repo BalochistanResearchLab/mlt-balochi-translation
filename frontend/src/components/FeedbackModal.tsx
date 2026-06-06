@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '../api/axios';
-import { useTranslationStore } from '../store/translationStore'; // Import useTranslationStore for AI translation
+import { useTranslationStore } from '../store/translationStore';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -10,124 +11,207 @@ interface FeedbackModalProps {
   onFeedbackSubmitted: () => void;
 }
 
-const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, translationId, originalText, onFeedbackSubmitted }) => {
+const FeedbackModal: React.FC<FeedbackModalProps> = ({
+  isOpen,
+  onClose,
+  translationId,
+  originalText,
+  onFeedbackSubmitted,
+}) => {
   const { translationHistory } = useTranslationStore();
   const [correctedText, setCorrectedText] = useState('');
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [success, setSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!isOpen) return null;
+  const aiTranslation = translationHistory.find((e) => e.id === translationId)?.translatedText || '';
 
-  // Find the AI translation corresponding to the reported originalText
-  const aiTranslation = translationHistory.find(entry => entry.id === translationId)?.translatedText || '';
+  const handleClose = () => {
+    setError('');
+    setSuccess(false);
+    setCorrectedText('');
+    setComment('');
+    onClose();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setSuccess('');
-    if (!translationId) {
-      setError('Translation ID is missing.');
-      return;
-    }
     if (!correctedText.trim()) {
       setError('Please provide a corrected translation.');
       return;
     }
-
+    setIsSubmitting(true);
     try {
-      // Note: The backend /feedback endpoint still requires authentication.
-      // This will likely fail if the user is not logged in.
       await apiClient.post('/feedback/', {
         translation_id: translationId,
         original_text: originalText,
         corrected_text: correctedText,
-        comment: comment, // Include optional comment
+        comment,
       });
-      setSuccess('Thank you. Your correction has been saved for future model improvement.');
-      setCorrectedText('');
-      setComment('');
+      setSuccess(true);
       onFeedbackSubmitted();
-      setTimeout(onClose, 3000); // Give user time to read success message
+      setTimeout(handleClose, 2800);
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to submit feedback. You might need to log in.');
+      setError(err.response?.data?.detail || 'Failed to submit feedback. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center z-50 p-4">
-      <div className="bg-surface p-6 rounded-2xl shadow-2xl w-full max-w-md border border-gray-200">
-        <h2 className="text-2xl font-bold text-text-primary mb-4">Report a Mistake</h2>
-        {error && <p className="text-red-500 text-center mb-4 text-sm">{error}</p>}
-        {success && <p className="text-green-600 text-center mb-4 text-sm">{success}</p>}
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-text-secondary text-sm font-medium mb-2">
-              Original Text
-            </label>
-            <textarea
-              className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-text-primary resize-none"
-              rows={2}
-              value={originalText}
-              readOnly
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-text-secondary text-sm font-medium mb-2">
-              AI Translation
-            </label>
-            <textarea
-              className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-text-primary resize-none"
-              rows={2}
-              value={aiTranslation}
-              readOnly
-            />
-          </div>
-          <div className="mb-4">
-            <label htmlFor="correctedText" className="block text-text-secondary text-sm font-medium mb-2">
-              Your Corrected Translation <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              id="correctedText"
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-text-primary resize-none"
-              rows={3}
-              value={correctedText}
-              onChange={(e) => setCorrectedText(e.target.value)}
-              placeholder="Enter your suggested correction here..."
-              required
-            />
-          </div>
-          <div className="mb-6">
-            <label htmlFor="comment" className="block text-text-secondary text-sm font-medium mb-2">
-              Optional Comment
-            </label>
-            <textarea
-              id="comment"
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-text-primary resize-none"
-              rows={2}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Any additional notes about the correction..."
-            />
-          </div>
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2 bg-gray-200 text-text-secondary rounded-xl hover:bg-gray-300 transition-colors duration-200 shadow-sm"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 bg-primary text-white rounded-xl hover:bg-secondary transition-colors duration-200 shadow-md"
-            >
-              Submit Feedback
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={handleClose}
+            className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50"
+          />
+
+          {/* Modal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
+          >
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md pointer-events-auto
+                            border border-gray-100 overflow-hidden">
+              {/* Header */}
+              <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center">
+                    <svg className="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 className="text-[15px] font-bold text-gray-900">Report a mistake</h2>
+                    <p className="text-[11px] text-gray-400 mt-0.5">Help improve the translation model</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleClose}
+                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="px-6 py-5">
+                {success ? (
+                  <div className="flex flex-col items-center py-8 text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100
+                                    flex items-center justify-center mb-4">
+                      <svg className="w-7 h-7 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <h3 className="text-base font-bold text-gray-900 mb-1">Thank you!</h3>
+                    <p className="text-sm text-gray-400 max-w-xs">
+                      Your correction has been saved and will help improve future translations.
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Read-only comparison */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+                          Original text
+                        </label>
+                        <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 leading-relaxed min-h-[64px]">
+                          {originalText}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+                          AI translation
+                        </label>
+                        <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl text-sm text-gray-700 leading-relaxed min-h-[64px]">
+                          {aiTranslation || <span className="text-gray-300 italic">Not available</span>}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Correction */}
+                    <div>
+                      <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">
+                        Your correction <span className="text-red-400">*</span>
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={correctedText}
+                        onChange={(e) => setCorrectedText(e.target.value)}
+                        placeholder="Enter the correct translation…"
+                        required
+                        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900
+                                   focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400
+                                   resize-none placeholder-gray-300 transition-shadow"
+                      />
+                    </div>
+
+                    {/* Optional comment */}
+                    <div>
+                      <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">
+                        Notes <span className="text-gray-300 font-normal">(optional)</span>
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        placeholder="Any additional context about the correction…"
+                        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900
+                                   focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400
+                                   resize-none placeholder-gray-300 transition-shadow"
+                      />
+                    </div>
+
+                    {/* Error */}
+                    {error && (
+                      <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                        {error}
+                      </p>
+                    )}
+
+                    {/* Actions */}
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleClose}
+                        className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium
+                                   text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting || !correctedText.trim()}
+                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500
+                                   text-white text-sm font-semibold shadow-md shadow-blue-200
+                                   hover:from-blue-500 hover:to-blue-400 transition-all duration-200
+                                   disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {isSubmitting ? 'Submitting…' : 'Submit feedback'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 };
 

@@ -6,36 +6,12 @@ import HistoryDrawer from './HistoryDrawer';
 import FeedbackModal from './FeedbackModal';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Icon components
-const CopyIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m-4 4H12m0 0l-1 1m1-1l1 1m-1-1v4" />
-  </svg>
-);
-const FlagIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
-  </svg>
-);
-const SendIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-  </svg>
-);
-const ChatIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-  </svg>
-);
-
-
 const Dashboard: React.FC = () => {
   const {
     currentSourceText,
     translationHistory,
     setSourceText,
     addTranslationToHistory,
-    setCurrentTranslation,
   } = useTranslationStore();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -44,236 +20,359 @@ const Dashboard: React.FC = () => {
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [feedbackTranslationId, setFeedbackTranslationId] = useState<number | null>(null);
   const [feedbackOriginalText, setFeedbackOriginalText] = useState('');
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
-  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Determine language for badge
-  const languageBadge = useMemo(() => {
-    const balochiRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/; // Arabic script range
-    if (balochiRegex.test(currentSourceText)) {
-      return 'Balochi';
-    }
-    return 'English';
+  const detectedLang = useMemo(() => {
+    const balochiRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+    return balochiRegex.test(currentSourceText) ? 'Balochi' : 'English';
   }, [currentSourceText]);
 
-  // Load history from local storage on mount
+  const targetLang = detectedLang === 'English' ? 'Balochi' : 'English';
+
+  // Load history from localStorage on mount
   useEffect(() => {
-    const savedHistory = localStorage.getItem('translationHistory');
-    if (savedHistory) {
+    const saved = localStorage.getItem('translationHistory');
+    if (saved) {
       try {
-        const parsedHistory: TranslationHistoryEntry[] = JSON.parse(savedHistory).map((entry: any) => ({
-          ...entry,
-          timestamp: new Date(entry.timestamp),
+        const parsed: TranslationHistoryEntry[] = JSON.parse(saved).map((e: any) => ({
+          ...e,
+          timestamp: new Date(e.timestamp),
         }));
-        useTranslationStore.setState({ translationHistory: parsedHistory });
-      } catch (e) {
-        console.error("Failed to parse translation history from localStorage", e);
+        useTranslationStore.setState({ translationHistory: parsed });
+      } catch {
         useTranslationStore.setState({ translationHistory: [] });
       }
     }
   }, []);
 
-  // Save history to local storage whenever it changes
+  // Persist history + scroll to bottom
   useEffect(() => {
     localStorage.setItem('translationHistory', JSON.stringify(translationHistory));
-    // Scroll to bottom when history updates
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-    }
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [translationHistory]);
 
-  // Auto-adjust textarea height
+  // Auto-grow textarea
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      const newHeight = textareaRef.current.scrollHeight;
-      textareaRef.current.style.height = `${Math.min(newHeight, 200)}px`; // Cap at maxHeight
-      textareaRef.current.style.overflowY = newHeight > 200 ? 'auto' : 'hidden'; // Show scrollbar only if needed
+      const h = Math.min(textareaRef.current.scrollHeight, 180);
+      textareaRef.current.style.height = h + 'px';
+      textareaRef.current.style.overflowY = h >= 180 ? 'auto' : 'hidden';
     }
   }, [currentSourceText]);
 
   const handleTranslate = async () => {
-    if (!currentSourceText.trim()) {
-      setError('Please enter text to translate.');
-      return;
-    }
+    if (!currentSourceText.trim() || isLoading) return;
     setIsLoading(true);
     setError('');
-    setTranslatedText(''); // Clear previous translation in case it was set by history click
 
-    const userMessage: TranslationHistoryEntry = {
-      id: Date.now() + Math.random(), // More robust unique ID
-      name: currentSourceText.substring(0, 30) + (currentSourceText.length > 30 ? '...' : ''),
+    const entry: TranslationHistoryEntry = {
+      id: Date.now() + Math.random(),
+      name: currentSourceText.slice(0, 40) + (currentSourceText.length > 40 ? '…' : ''),
       sourceText: currentSourceText,
-      translatedText: '', // Will be filled by AI
+      translatedText: '',
       timestamp: new Date(),
     };
 
-    // Add user's message to history immediately
-    addTranslationToHistory(userMessage); // Use the store action
+    addTranslationToHistory(entry);
+    setSourceText('');
+    if (textareaRef.current) textareaRef.current.style.height = 'auto';
 
     try {
-      // Determine direction for backend: if source is English, target is Balochi, and vice-versa
-      const direction = languageBadge === 'English' ? 'bal' : 'en';
-      const response = await apiClient.post('/translate', { text: userMessage.sourceText, direction: direction });
-      const translatedTextResult = response.data.result;
-
-      // Update the last entry (user's message) with the AI's translation
+      const direction = detectedLang === 'English' ? 'bal' : 'en';
+      const res = await apiClient.post('/translate', { text: entry.sourceText, direction });
       useTranslationStore.setState((state) => ({
-        translationHistory: state.translationHistory.map((entry) =>
-          entry.id === userMessage.id
-            ? { ...entry, translatedText: translatedTextResult }
-            : entry
+        translationHistory: state.translationHistory.map((e) =>
+          e.id === entry.id ? { ...e, translatedText: res.data.result } : e
         ),
       }));
     } catch (err: any) {
       setError(err.response?.data?.message || 'Translation failed. Please try again.');
-      // If translation fails, remove the user message from history or mark it as failed
       useTranslationStore.setState((state) => ({
-        translationHistory: state.translationHistory.filter(entry => entry.id !== userMessage.id),
+        translationHistory: state.translationHistory.filter((e) => e.id !== entry.id),
       }));
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    // Optionally, show a "Copied!" message
+  const handleCopy = async (text: string, id: number) => {
+    await navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleReportMistake = (translationId: number | null, originalText: string) => {
-    setFeedbackTranslationId(translationId);
+  const handleReport = (id: number, originalText: string) => {
+    setFeedbackTranslationId(id);
     setFeedbackOriginalText(originalText);
     setIsFeedbackModalOpen(true);
   };
 
-  const handleHistoryEntryClick = (entry: TranslationHistoryEntry) => {
-    setCurrentTranslation(entry); // Load selected history entry into current input/output
-    setIsHistoryDrawerOpen(false); // Close drawer on mobile after selection
-  };
-
   return (
-    <div className="flex h-screen bg-background text-text-primary font-sans overflow-hidden">
-      {/* History Drawer (Sidebar) */}
-      <HistoryDrawer isOpen={isHistoryDrawerOpen} onClose={() => setIsHistoryDrawerOpen(false)} />
+    <div className="flex h-screen bg-[#F7F8FC] font-sans overflow-hidden">
+      {/* Sidebar */}
+      <HistoryDrawer
+        isOpen={isHistoryDrawerOpen}
+        onClose={() => setIsHistoryDrawerOpen(false)}
+      />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col md:ml-64"> {/* md:ml-64 to offset for desktop sidebar */}
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-w-0 md:ml-72">
         <Header
           onToggleHistory={() => setIsHistoryDrawerOpen(!isHistoryDrawerOpen)}
           isHistoryOpen={isHistoryDrawerOpen}
         />
 
-        {/* Chat Bubbles Container */}
-        <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 md:p-6 pb-[120px] custom-scrollbar"> {/* pb- to ensure input doesn't cover content */}
-          <div className="max-w-[700px] mx-auto space-y-4"> {/* Centered, max-width 700px, gap-4 */}
-            {translationHistory.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-text-secondary pt-20">
-                <ChatIcon className="text-gray-300 mb-6" />
-                <p className="text-xl font-medium">Start a new conversation</p>
-                <p className="text-md mt-2">Your translations will appear here.</p>
+        {/* Chat area */}
+        <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 pb-44"
+          style={{ scrollbarWidth: 'thin', scrollbarColor: '#e5e7eb transparent' }}>
+          <div className="max-w-2xl mx-auto space-y-6">
+
+            {/* Empty state */}
+            {translationHistory.length === 0 && (
+              <div className="flex flex-col items-center justify-center pt-20 pb-8 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400
+                                flex items-center justify-center mb-5 shadow-lg shadow-blue-200">
+                  <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                  </svg>
+                </div>
+                <h3 className="text-[17px] font-bold text-gray-800 mb-2">Start translating</h3>
+                <p className="text-sm text-gray-400 max-w-xs leading-relaxed">
+                  Type English or Balochi text below. The AI will automatically detect the language and translate it.
+                </p>
+
+                {/* Language hint pills */}
+                <div className="flex gap-3 mt-6">
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-sm text-sm text-gray-600">
+                    <span className="text-base">🇬🇧</span> English
+                    <svg className="w-3.5 h-3.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                    <span className="text-base">🌍</span> Balochi
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-sm text-sm text-gray-600">
+                    <span className="text-base">🌍</span> Balochi
+                    <svg className="w-3.5 h-3.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                    <span className="text-base">🇬🇧</span> English
+                  </div>
+                </div>
               </div>
-            ) : (
-              <AnimatePresence>
-                {translationHistory.map((entry) => (
-                  <motion.div
-                    key={entry.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {/* User Input Bubble */}
-                    <div className="flex justify-end mb-2">
-                      <div className="bg-primary text-white p-4 rounded-2xl rounded-br-none shadow-md max-w-[90%] md:max-w-[70%]">
-                        <p className="font-medium">You:</p>
-                        <p className="whitespace-pre-wrap">{entry.sourceText}</p>
+            )}
+
+            {/* Translation bubbles */}
+            <AnimatePresence initial={false}>
+              {translationHistory.map((entry) => (
+                <motion.div
+                  key={entry.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-3"
+                >
+                  {/* User bubble */}
+                  <div className="flex justify-end">
+                    <div className="max-w-[78%] md:max-w-[70%]">
+                      <div className="bg-gradient-to-br from-blue-600 to-blue-500 text-white
+                                      rounded-2xl rounded-br-md px-4 py-3 shadow-md shadow-blue-200">
+                        <p className="text-[13px] font-semibold opacity-70 mb-1">You</p>
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{entry.sourceText}</p>
                       </div>
                     </div>
+                  </div>
 
-                    {/* AI Translation Bubble */}
-                    {entry.translatedText && (
-                      <div className="flex justify-start">
-                        <div className="bg-gray-100 text-text-primary p-4 rounded-2xl rounded-bl-none shadow-md max-w-[90%] md:max-w-[70%]">
-                          <p className="font-medium">AI Translator:</p>
-                          <p className="whitespace-pre-wrap">{entry.translatedText}</p>
-                          <div className="flex justify-end mt-2 space-x-3 text-text-secondary">
+                  {/* AI bubble */}
+                  {entry.translatedText ? (
+                    <div className="flex justify-start">
+                      <div className="max-w-[78%] md:max-w-[70%]">
+                        {/* AI avatar + label */}
+                        <div className="flex items-center gap-2 mb-1.5 ml-1">
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400
+                                          flex items-center justify-center shadow-sm">
+                            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                            </svg>
+                          </div>
+                          <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">ZobánAI</span>
+                        </div>
+
+                        <div className="bg-white border border-gray-100 rounded-2xl rounded-bl-md
+                                        px-4 py-3 shadow-sm">
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap text-gray-800">
+                            {entry.translatedText}
+                          </p>
+
+                          {/* Actions */}
+                          <div className="flex items-center gap-1 mt-3 pt-2.5 border-t border-gray-50">
                             <button
-                              onClick={() => handleCopy(entry.translatedText)}
-                              className="flex items-center text-sm hover:text-primary transition-colors duration-200"
+                              onClick={() => handleCopy(entry.translatedText, entry.id)}
+                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
+                                          transition-all duration-150
+                                          ${copiedId === entry.id
+                                  ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                                  : 'text-gray-400 hover:text-gray-700 hover:bg-gray-50 border border-transparent'
+                                }`}
                             >
-                              <CopyIcon />
-                              <span className="ml-1 hidden sm:inline">Copy</span>
+                              {copiedId === entry.id ? (
+                                <>
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                  </svg>
+                                  Copied!
+                                </>
+                              ) : (
+                                <>
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                  </svg>
+                                  Copy
+                                </>
+                              )}
                             </button>
+
                             <button
-                              onClick={() => handleReportMistake(entry.id, entry.sourceText)}
-                              className="flex items-center text-sm hover:text-red-600 transition-colors duration-200"
+                              onClick={() => handleReport(entry.id, entry.sourceText)}
+                              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
+                                         text-gray-400 hover:text-red-500 hover:bg-red-50 border border-transparent
+                                         hover:border-red-100 transition-all duration-150"
                             >
-                              <FlagIcon />
-                              <span className="ml-1 hidden sm:inline">Report Mistake</span>
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                              </svg>
+                              Report mistake
                             </button>
                           </div>
                         </div>
                       </div>
-                    )}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            )}
+                    </div>
+                  ) : (
+                    /* Loading skeleton */
+                    <div className="flex justify-start">
+                      <div className="bg-white border border-gray-100 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+                        <div className="flex items-center gap-2">
+                          <div className="flex gap-1">
+                            {[0, 1, 2].map((i) => (
+                              <div
+                                key={i}
+                                className="w-2 h-2 rounded-full bg-blue-400 animate-bounce"
+                                style={{ animationDelay: `${i * 0.15}s` }}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs text-gray-400 font-medium">Translating…</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+
+            <div ref={chatEndRef} />
           </div>
         </div>
 
-        {/* Input Section at the Bottom */}
-        <div className="fixed bottom-0 left-0 right-0 bg-surface p-4 md:p-6 border-t border-gray-200 shadow-lg z-20 md:left-64">
-          <div className="max-w-[700px] mx-auto flex flex-col">
-            <div className="relative flex items-end border border-gray-300 rounded-2xl shadow-sm">
+        {/* ── Input bar ── */}
+        <div className="fixed bottom-0 left-0 right-0 md:left-72 bg-[#F7F8FC]/90 backdrop-blur-md
+                        border-t border-gray-100 px-4 md:px-8 py-4 z-20">
+          <div className="max-w-2xl mx-auto">
+            {/* Language direction */}
+            <div className="flex items-center gap-2 mb-2 px-1">
+              <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                {detectedLang}
+              </span>
+              <svg className="w-3.5 h-3.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+              <span className="text-[11px] font-semibold text-blue-400 uppercase tracking-wide">
+                {targetLang}
+              </span>
+            </div>
+
+            <div className={`relative flex items-end bg-white rounded-2xl shadow-lg border transition-all duration-200
+                            ${currentSourceText.trim() ? 'border-blue-300 shadow-blue-100' : 'border-gray-200'}`}>
               <textarea
                 ref={textareaRef}
-                className="flex-grow pl-4 pr-16 py-4 outline-none resize-none text-lg bg-surface text-text-primary placeholder-text-secondary transition-colors duration-200"
                 rows={1}
-                style={{ minHeight: '56px', maxHeight: '200px' }}
-                placeholder={`Type in ${languageBadge}...`}
                 value={currentSourceText}
-                onChange={(e) => {
-                  setSourceText(e.target.value);
-                  e.target.style.height = 'auto';
-                  e.target.style.height = e.target.scrollHeight + 'px';
-                  e.target.style.overflowY = e.target.scrollHeight > 200 ? 'auto' : 'hidden';
-                }}
-                onKeyPress={(e) => {
+                onChange={(e) => setSourceText(e.target.value)}
+                onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     handleTranslate();
                   }
                 }}
-              ></textarea>
-              <div className="absolute right-3 bottom-3 flex items-center space-x-2">
-                <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">
-                  {languageBadge}
-                </span>
+                placeholder={`Type in ${detectedLang} — press Enter to translate`}
+                className="flex-1 resize-none bg-transparent text-[15px] text-gray-900
+                           placeholder-gray-300 px-4 py-4 pr-24 focus:outline-none leading-relaxed"
+                style={{ minHeight: '56px', maxHeight: '180px' }}
+              />
+
+              {/* Actions inside input */}
+              <div className="absolute right-3 bottom-2.5 flex items-center gap-2">
+                {currentSourceText && (
+                  <button
+                    onClick={() => setSourceText('')}
+                    className="p-1.5 rounded-lg text-gray-300 hover:text-gray-500 hover:bg-gray-100 transition-colors"
+                    title="Clear"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
                 <button
                   onClick={handleTranslate}
                   disabled={isLoading || !currentSourceText.trim()}
-                  className="p-3 bg-primary text-white rounded-full hover:bg-secondary transition-all duration-200 ease-in-out shadow-md disabled:bg-gray-300 disabled:cursor-not-allowed"
-                  aria-label="Translate"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500
+                             text-white text-sm font-semibold shadow-md shadow-blue-200
+                             hover:from-blue-500 hover:to-blue-400 transition-all duration-200
+                             disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
                 >
-                  <SendIcon />
+                  {isLoading ? (
+                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  )}
+                  <span className="hidden sm:inline">{isLoading ? 'Translating' : 'Translate'}</span>
                 </button>
               </div>
             </div>
-            {error && <p className="text-red-500 mt-3 text-center text-sm">{error}</p>}
+
+            {/* Error */}
+            {error && (
+              <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-red-50 border border-red-100 rounded-xl">
+                <svg className="w-4 h-4 text-red-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <p className="text-xs text-red-500 font-medium">{error}</p>
+              </div>
+            )}
+
+            <p className="text-center text-[10px] text-gray-300 mt-2">
+              Shift+Enter for new line · Enter to translate
+            </p>
           </div>
         </div>
       </div>
 
+      {/* Feedback Modal */}
       <FeedbackModal
         isOpen={isFeedbackModalOpen}
         onClose={() => setIsFeedbackModalOpen(false)}
         translationId={feedbackTranslationId}
         originalText={feedbackOriginalText}
-        onFeedbackSubmitted={() => console.log('Feedback submitted!')}
+        onFeedbackSubmitted={() => {}}
       />
     </div>
   );
