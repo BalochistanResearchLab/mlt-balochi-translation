@@ -100,34 +100,36 @@ const Dashboard: React.FC = () => {
 
   const handleTranslate = async () => {
     if (!currentSourceText.trim() || isLoading || charOverLimit) return;
+
+    // Capture text now and clear input immediately so UX feels instant
+    const sourceText = currentSourceText;
+    setSourceText('');
+    if (textareaRef.current) textareaRef.current.style.height = 'auto';
     setIsLoading(true);
     setError('');
 
-    const entry: TranslationHistoryEntry = {
-      id: Date.now() + Math.random(),
-      name: currentSourceText.slice(0, 40) + (currentSourceText.length > 40 ? '…' : ''),
-      sourceText: currentSourceText,
-      translatedText: '',
-      timestamp: new Date(),
-    };
-
-    addTranslationToHistory(entry);
-    setSourceText('');
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
-
     try {
       const direction = detectedLang === 'English' ? 'bal' : 'en';
-      const res = await apiClient.post('/translate', { text: entry.sourceText, direction });
-      useTranslationStore.setState((state) => ({
-        translationHistory: state.translationHistory.map((e) =>
-          e.id === entry.id ? { ...e, translatedText: res.data.result } : e
-        ),
-      }));
+      const res = await apiClient.post('/translate', { text: sourceText, direction });
+
+      const translatedText: string = res.data?.result ?? '';
+      if (!translatedText) throw new Error('Empty response from translation service.');
+
+      // Only add to history once we have a real result — avoids ID-tracking bugs
+      addTranslationToHistory({
+        name: sourceText.slice(0, 40) + (sourceText.length > 40 ? '…' : ''),
+        sourceText,
+        translatedText,
+      });
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Translation failed. Please try again.');
-      useTranslationStore.setState((state) => ({
-        translationHistory: state.translationHistory.filter((e) => e.id !== entry.id),
-      }));
+      // Restore the text so the user can retry without retyping
+      setSourceText(sourceText);
+      setError(
+        err.response?.data?.message ||
+        err.response?.data?.detail ||
+        err.message ||
+        'Translation failed. Please try again.'
+      );
     } finally {
       setIsLoading(false);
     }
