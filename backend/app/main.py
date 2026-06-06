@@ -14,16 +14,10 @@ app = FastAPI(
 )
 
 # --- CORS Configuration ---
-origins = [
-    "http://localhost:5173",  # Your frontend URL
-    "http://127.0.0.1:5173",
-    "http://localhost:8000", # Allow backend to talk to itself if needed
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

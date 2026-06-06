@@ -2,7 +2,7 @@ import axios from 'axios';
 // import { useAuthStore } from '../store/authStore'; // No longer needed
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000', // Your FastAPI backend URL
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api', // Proxied through Vite to FastAPI backend
   headers: {
     'Content-Type': 'application/json',
   },
