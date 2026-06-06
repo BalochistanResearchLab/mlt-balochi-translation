@@ -2,7 +2,7 @@ import os
 import torch
 from transformers import MarianMTModel, MarianTokenizer, AutoConfig
 
-MODEL_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../balochi_translation"))
+MODEL_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../balochi_translation"))
 
 class BalochiTranslator:
     def __init__(self, model_path: str):
