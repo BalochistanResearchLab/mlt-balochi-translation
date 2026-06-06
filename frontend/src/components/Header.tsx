@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Logo from './Logo';
 
 interface HeaderProps {
   onToggleHistory: () => void;
@@ -22,16 +23,8 @@ const Header: React.FC<HeaderProps> = ({ onToggleHistory, isHistoryOpen }) => {
           </svg>
         </button>
 
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400
-                          flex items-center justify-center shadow shadow-blue-200">
-            <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-            </svg>
-          </div>
-          <span className="text-[17px] font-bold tracking-tight bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-            ZobánAI
-          </span>
+        <Link to="/" className="group">
+          <Logo size="sm" />
         </Link>
       </div>
 

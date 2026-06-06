@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import Logo from './Logo';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -82,16 +83,7 @@ const LandingPage: React.FC = () => {
       {/* ── Nav ── */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-4
                       bg-[#070B18]/80 backdrop-blur-xl border-b border-white/[0.06]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30">
-            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-            </svg>
-          </div>
-          <span className="text-[17px] font-bold tracking-tight bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-            ZobánAI
-          </span>
-        </div>
+        <Logo size="sm" wordmarkLight />
         <Link
           to="/dashboard"
           className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500
@@ -331,14 +323,7 @@ const LandingPage: React.FC = () => {
       {/* ── Footer ── */}
       <footer className="border-t border-white/[0.06] px-6 md:px-14 py-8
                          flex flex-col md:flex-row items-center justify-between gap-4 text-slate-500 text-[13px]">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
-            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-            </svg>
-          </div>
-          <span className="font-semibold text-slate-400">ZobánAI</span>
-        </div>
+        <Logo size="sm" wordmarkLight />
         <p>&copy; {new Date().getFullYear()} ZobánAI. All rights reserved.</p>
         <p className="text-slate-600">Preserving Balochi through technology.</p>
       </footer>
