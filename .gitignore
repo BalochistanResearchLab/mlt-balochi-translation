@@ -1,0 +1,12 @@
+# Ignore the entire balochi-app directory as it's managed by its own gitignores
+balochi-app/
+
+# Ignore the model directory if it's not part of the repo
+balochi_translator/
+
+# Other common ignores
+.idea/
+.vscode/
+.DS_Store
+*.log
+*.sqlite3
