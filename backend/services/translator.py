@@ -1,99 +1,87 @@
 """
-Translation service using the Hugging Face Inference API.
+Translation service — loads the model directly from Hugging Face Hub
+using the transformers library and runs inference locally.
+
+On first startup the model weights are downloaded from huggingface.co
+and cached in ~/.cache/huggingface.  Subsequent restarts are instant.
 
 Setup:
-  - Add your HF_TOKEN to Replit Secrets (sidebar → Secrets tab).
-  - The token must have at least 'read' access on the model
-    shehzadkhalid04/bal-eng-latain-translation.
+  - Add HF_TOKEN to Replit Secrets if the model repo is private.
+  - For public models the token is optional but increases rate limits.
 """
 
 import os
-import requests
 from typing import Literal
 
-HF_API_URL = (
-    "https://api-inference.huggingface.co/models/"
-    "shehzadkhalid04/bal-eng-latain-translation"
-)
+import torch
+from transformers import MarianMTModel, MarianTokenizer
+
+MODEL_ID = "shehzadkhalid04/bal-eng-latain-translation"
 
 DIRECTION_TAG: dict[str, str] = {
-    "en": ">>en<<",   # Balochi → English
-    "bal": ">>bal<<", # English → Balochi
+    "en": ">>en<<",    # Balochi → English
+    "bal": ">>bal<<",  # English → Balochi
 }
-
-
-def _get_headers() -> dict[str, str]:
-    """Build authorisation headers from the HF_TOKEN secret."""
-    token = os.environ.get("HF_TOKEN", "")
-    if not token:
-        raise EnvironmentError(
-            "HF_TOKEN is not set. Add it to Replit Secrets so the "
-            "translation service can reach the Hugging Face API."
-        )
-    return {"Authorization": f"Bearer {token}"}
 
 
 class HuggingFaceTranslator:
     """
-    Wraps the Hugging Face Inference API for the Balochi ↔ English model.
-
-    Direction values:
-      "en"  — translate *into* English  (Balochi → English)
-      "bal" — translate *into* Balochi  (English → Balochi)
+    Loads MarianMT from the Hugging Face Hub and runs inference locally.
+    The model is downloaded once and cached; no inference API calls needed.
     """
 
+    def __init__(self) -> None:
+        self._model: MarianMTModel | None = None
+        self._tokenizer: MarianTokenizer | None = None
+        self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        self._load_error: str | None = None
+        self._load_model()
+
+    def _load_model(self) -> None:
+        token = os.environ.get("HF_TOKEN") or None  # None = anonymous (public repos)
+        print(f"[translator] Loading model '{MODEL_ID}' on device '{self._device}'…")
+        try:
+            self._tokenizer = MarianTokenizer.from_pretrained(
+                MODEL_ID, token=token
+            )
+            self._model = MarianMTModel.from_pretrained(
+                MODEL_ID, token=token
+            ).to(self._device)
+            self._model.eval()
+            print("[translator] Model loaded successfully.")
+        except Exception as exc:
+            self._load_error = str(exc)
+            print(f"[translator] ERROR loading model: {exc}")
+
     def translate(self, text: str, direction: Literal["en", "bal"]) -> str:
+        if self._load_error:
+            raise RuntimeError(
+                f"Model failed to load: {self._load_error}. "
+                "Check that HF_TOKEN is set correctly in Replit Secrets."
+            )
+        if self._model is None or self._tokenizer is None:
+            raise RuntimeError("Model is not loaded yet. Please try again in a moment.")
+
         if direction not in DIRECTION_TAG:
             raise ValueError(
-                f"Invalid direction '{direction}'. Use 'en' (→ English) "
-                "or 'bal' (→ Balochi)."
+                f"Invalid direction '{direction}'. Use 'en' (→ English) or 'bal' (→ Balochi)."
             )
 
         tag = DIRECTION_TAG[direction]
-        payload = {"inputs": f"{tag}{text}"}
+        tagged_text = f"{tag}{text}"
 
-        try:
-            response = requests.post(
-                HF_API_URL,
-                headers=_get_headers(),
-                json=payload,
-                timeout=30,
-            )
-            response.raise_for_status()
-        except requests.exceptions.Timeout:
-            raise RuntimeError(
-                "The Hugging Face API timed out. Please try again."
-            )
-        except requests.exceptions.HTTPError as exc:
-            status = exc.response.status_code if exc.response else "unknown"
-            raise RuntimeError(
-                f"Hugging Face API returned HTTP {status}. "
-                "Check that HF_TOKEN is valid and the model is accessible."
-            )
-        except requests.exceptions.RequestException as exc:
-            raise RuntimeError(f"Network error contacting Hugging Face: {exc}")
+        inputs = self._tokenizer(
+            tagged_text,
+            return_tensors="pt",
+            truncation=True,
+            max_length=512,
+        ).to(self._device)
 
-        data = response.json()
+        with torch.no_grad():
+            output_ids = self._model.generate(**inputs, max_new_tokens=256)
 
-        # The Inference API returns a list of dicts: [{"translation_text": "..."}]
-        if isinstance(data, list) and data and "translation_text" in data[0]:
-            return data[0]["translation_text"]
-
-        # Some model configs return {"generated_text": "..."}
-        if isinstance(data, dict) and "generated_text" in data:
-            return data["generated_text"]
-
-        # Model still loading — Hugging Face returns {"error": "...", "estimated_time": N}
-        if isinstance(data, dict) and "error" in data:
-            raise RuntimeError(
-                f"Model not ready: {data['error']}. "
-                "Wait a moment and try again."
-            )
-
-        raise RuntimeError(
-            f"Unexpected response format from Hugging Face API: {data}"
-        )
+        return self._tokenizer.decode(output_ids[0], skip_special_tokens=True)
 
 
-# Singleton — imported by main.py and the translate endpoint
+# Singleton — imported by main.py
 translator_service = HuggingFaceTranslator()
