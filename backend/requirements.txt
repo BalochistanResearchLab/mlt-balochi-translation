@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+psycopg2-binary
+python-jose[cryptography]
+passlib[bcrypt]
+transformers>=4.0.0
+torch
+pydantic-settings
+axios
+Mako
+bcrypt
+safetensors

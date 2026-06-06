@@ -1,12 +1,24 @@
 # Ignore the entire balochi-app directory as it's managed by its own gitignores
-balochi-app/
+# Add these to your list
+backend/venv/
+frontend/node_modules/
+frontend/dist/
 
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
 # Ignore the model directory if it's not part of the repo
-balochi_translator/
-
+balochi_translation/
+backend/venv/
 # Other common ignores
 .idea/
 .vscode/
 .DS_Store
 *.log
 *.sqlite3
+# Build/Lock files
+uv.lock
+package-lock.json
