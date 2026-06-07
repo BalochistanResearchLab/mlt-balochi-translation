@@ -8,7 +8,8 @@ interface FeedbackModalProps {
   onClose: () => void;
   translationId: number | null;
   originalText: string;
-  onFeedbackSubmitted: () => void;
+  outputText?: string;
+  onFeedbackSubmitted?: () => void;
 }
 
 const ISSUE_CATEGORIES = [
@@ -27,6 +28,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onClose,
   translationId,
   originalText,
+  outputText,
   onFeedbackSubmitted,
 }) => {
   const { translationHistory } = useTranslationStore();
@@ -36,8 +38,11 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [success, setSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Use direct outputText prop if provided, otherwise look up from history store
   const aiTranslation =
-    translationHistory.find((e) => e.id === translationId)?.translatedText || '';
+    outputText ||
+    translationHistory.find((e) => e.id === translationId)?.translatedText ||
+    '';
 
   const handleClose = () => {
     setError('');
@@ -63,7 +68,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
         issue_category: issueCategory,
       });
       setSuccess(true);
-      onFeedbackSubmitted();
+      onFeedbackSubmitted?.();
       setTimeout(handleClose, 2800);
     } catch (err: any) {
       setError(

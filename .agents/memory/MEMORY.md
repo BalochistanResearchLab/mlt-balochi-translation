@@ -1,2 +1,2 @@
-- [Feedback endpoint usage](feedback-endpoint.md) — thumbs-up uses issue_category "positive", no schema change needed; thumbs-down opens FeedbackModal.
-- [HF_TOKEN warning](hf-token-warning.md) — "unauthenticated requests" warning from HF Hub on startup is cosmetic; model is public and loads fine regardless.
+- [Workflow shell paths](workflow-shell-paths.md) — python/node aren't in default PATH; use .pythonlibs and nix store paths
+- [Model ID](model-id.md) — correct HF model is bal-eng-latain-translation, not opus-mt-en-bal-latin

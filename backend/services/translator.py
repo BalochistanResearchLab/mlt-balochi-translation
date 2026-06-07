@@ -16,7 +16,7 @@ from typing import Literal
 import torch
 from transformers import MarianMTModel, MarianTokenizer
 
-MODEL_ID = "shehzadkhalid04/opus-mt-en-bal-latin"
+MODEL_ID = "shehzadkhalid04/bal-eng-latain-translation"
 
 DIRECTION_TAG: dict[str, str] = {
     "en": ">>en<<",    # Balochi → English

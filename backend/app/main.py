@@ -1,12 +1,12 @@
 """
-ZobánAI — Balochi-Latain AI Translation API
-============================================
+Balóchi-Látini AI Translation API
+===================================
 
 Environment variables / secrets (set in Replit Secrets):
   HF_TOKEN      — Hugging Face API token for the translation model
   DATABASE_URL  — PostgreSQL connection string, e.g.
                   postgresql://user:pass@host:5432/dbname
-                  Falls back to SQLite (./dev.db) when not set.
+                  Falls back to SQLite (./test.db) when not set.
 """
 
 from contextlib import asynccontextmanager
@@ -15,18 +15,15 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.endpoints import feedback as feedback_router
+from app.api.endpoints import conversations as conversations_router
 from app.core.database import engine
 from app.models.models import Base
 from services.translator import translator_service
 
-
-# ---------------------------------------------------------------------------
-# Lifespan: create DB tables on startup
-# ---------------------------------------------------------------------------
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -35,35 +32,24 @@ async def lifespan(app: FastAPI):
     yield
 
 
-# ---------------------------------------------------------------------------
-# App factory
-# ---------------------------------------------------------------------------
-
 app = FastAPI(
-    title="Balochi-Latain AI Translation API",
+    title="Balóchi-Látini AI Translation API",
     description=(
         "AI-powered bidirectional translation between English and Balochi "
         "(Latin script) powered by a fine-tuned MarianMT model on Hugging Face."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
-# ---------------------------------------------------------------------------
-# CORS — allow the Vite dev server and any Replit preview domain
-# ---------------------------------------------------------------------------
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # Tighten to specific domains before going to prod
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# Global exception handlers
-# ---------------------------------------------------------------------------
 
 @app.exception_handler(RequestValidationError)
 @app.exception_handler(ValidationError)
@@ -104,17 +90,39 @@ app.include_router(
     tags=["Feedback"],
 )
 
+app.include_router(
+    conversations_router.router,
+    prefix="/conversations",
+    tags=["Conversations"],
+)
+
 
 # ---------------------------------------------------------------------------
-# Translation endpoint (dependency-injected translator service)
+# Health / status
 # ---------------------------------------------------------------------------
 
-from pydantic import BaseModel  # noqa: E402  (grouped with route code)
+@app.get("/", tags=["Health"])
+async def root():
+    return {"message": "Balóchi-Látini AI Translation API is running."}
 
+
+@app.get("/status", tags=["Health"])
+async def status_check():
+    ready = (
+        translator_service._model is not None
+        and translator_service._tokenizer is not None
+        and translator_service._load_error is None
+    )
+    return {"ready": ready, "error": translator_service._load_error}
+
+
+# ---------------------------------------------------------------------------
+# Direct translation endpoint (kept for backward compatibility)
+# ---------------------------------------------------------------------------
 
 class TranslationRequest(BaseModel):
     text: str
-    direction: str  # "en" → produce English output; "bal" → produce Balochi output
+    direction: str
 
 
 class TranslationResponse(BaseModel):
@@ -124,27 +132,7 @@ class TranslationResponse(BaseModel):
 
 
 def get_translator():
-    """Dependency that returns the singleton translator service."""
     return translator_service
-
-
-@app.get("/", tags=["Health"])
-async def root():
-    return {"message": "Balochi-Latain AI Translation API is running."}
-
-
-@app.get("/status", tags=["Health"])
-async def status_check():
-    """Returns whether the translation model is loaded and ready."""
-    ready = (
-        translator_service._model is not None
-        and translator_service._tokenizer is not None
-        and translator_service._load_error is None
-    )
-    return {
-        "ready": ready,
-        "error": translator_service._load_error,
-    }
 
 
 @app.post("/translate", response_model=TranslationResponse, tags=["Translation"])
@@ -153,10 +141,9 @@ async def translate_text(
     translator=__import__("fastapi", fromlist=["Depends"]).Depends(get_translator),
 ):
     """
-    Translate text using the Hugging Face Inference API.
-
-    - direction = "bal" → translate English input into Balochi (Latin script)
-    - direction = "en"  → translate Balochi input into English
+    Direct translation (no persistence).
+    direction = "bal" → English input → Balochi (Latin) output
+    direction = "en"  → Balochi input → English output
     """
     try:
         result = translator.translate(request.text, request.direction)
@@ -166,12 +153,7 @@ async def translate_text(
             status_code=status.HTTP_400_BAD_REQUEST,
             content={"status": "error", "message": str(exc)},
         )
-    except EnvironmentError as exc:
-        return JSONResponse(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content={"status": "error", "message": str(exc)},
-        )
-    except RuntimeError as exc:
+    except (EnvironmentError, RuntimeError) as exc:
         return JSONResponse(
             status_code=status.HTTP_502_BAD_GATEWAY,
             content={"status": "error", "message": str(exc)},

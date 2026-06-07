@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Dashboard from './components/Dashboard';
 import LandingPage from './components/LandingPage';
+import ChatPage from './components/ChatPage';
 import React from 'react';
 
 function App() {
@@ -8,12 +8,11 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route
-          path="/dashboard"
-          element={<Dashboard />} // Direct access to Dashboard
-        />
-        {/* Redirect any other unmatched routes to the dashboard */}
-        <Route path="*" element={<Navigate to="/dashboard" />} />
+        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/chat/:id" element={<ChatPage />} />
+        {/* Legacy /dashboard redirect */}
+        <Route path="/dashboard" element={<Navigate to="/chat" replace />} />
+        <Route path="*" element={<Navigate to="/chat" replace />} />
       </Routes>
     </Router>
   );
