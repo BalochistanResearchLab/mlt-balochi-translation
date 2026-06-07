@@ -17,6 +17,7 @@ IssueCategory = Literal[
     "extra_word",
     "wrong_direction",
     "other",
+    "positive", # Added "positive" as a valid category
 ]
 
 

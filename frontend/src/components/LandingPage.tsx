@@ -139,7 +139,7 @@ const LandingPage: React.FC = () => {
           className="text-[17px] md:text-lg text-slate-400 max-w-xl mb-10 leading-relaxed"
         >
           Balóchi-Látini AI Translation uses a fine-tuned neural model trained on 18,000+ sentence pairs
-          to deliver fast, accurate English ↔ Balochi results — helping preserve a language for the digital age.
+          to deliver fast, accurate English ↔ Balochi results - helping preserve a language for the digital age.
         </motion.p>
 
         <motion.div
@@ -183,18 +183,18 @@ const LandingPage: React.FC = () => {
                 <div className="w-3 h-3 rounded-full bg-red-500/60" />
                 <div className="w-3 h-3 rounded-full bg-amber-400/60" />
                 <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
-                <span className="ml-auto text-[11px] text-slate-500 font-mono tracking-wide">balochi-latain-ai</span>
+                <span className="ml-auto text-[11px] text-slate-500 font-mono tracking-wide">Balóchi Látini AI</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] p-4">
                   <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2.5">🇬🇧 English</p>
-                  <p className="text-slate-200 text-sm leading-relaxed">"How are you today?"</p>
+                  <p className="text-slate-200 text-sm leading-relaxed">"How are you?"</p>
                 </div>
                 <div className="rounded-xl bg-blue-600/10 border border-blue-500/20 p-4">
                   <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">
-                    <span className="font-bold text-cyan-300">ب</span> Balochi (Latin)
+                    <span className="font-bold text-cyan-300">ب</span> Balóchi (Látini)
                   </p>
-                  <p className="text-slate-100 text-sm leading-relaxed font-medium">Chónay, taw chón ay?</p>
+                  <p className="text-slate-100 text-sm leading-relaxed font-medium">taw chón ay?</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-500">

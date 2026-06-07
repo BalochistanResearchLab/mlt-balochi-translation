@@ -61,15 +61,15 @@ async def validation_error_handler(request: Request, exc: Exception):
     )
 
 
-@app.exception_handler(SQLAlchemyError)
-async def db_error_handler(request: Request, exc: SQLAlchemyError):
-    return JSONResponse(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        content={
-            "status": "error",
-            "message": "A database error occurred. Please try again later.",
-        },
-    )
+# @app.exception_handler(SQLAlchemyError) # Commented out to reveal underlying error
+# async def db_error_handler(request: Request, exc: SQLAlchemyError):
+#     return JSONResponse(
+#         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+#         content={
+#             "status": "error",
+#             "message": "A database error occurred. Please try again later.",
+#         },
+#     )
 
 
 @app.exception_handler(Exception)
