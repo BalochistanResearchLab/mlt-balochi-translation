@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+venv/
+__pycache__/
+*.pyc
+*.log
+*.sqlite3
+    # If you have a local model, ensure it's copied correctly or mounted
+balochi_translator/ # Uncomment if you don't want to include model in image
