@@ -13,6 +13,9 @@ __pycache__/
 # Ignore the model directory if it's not part of the repo
 balochi_translation/
 backend/venv/
+backend/.env
+frontend/.env
+
 # Other common ignores
 .idea/
 .vscode/
