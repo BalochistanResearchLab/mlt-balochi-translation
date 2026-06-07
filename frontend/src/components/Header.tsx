@@ -11,7 +11,6 @@ const Header: React.FC<HeaderProps> = ({ onToggleHistory, isHistoryOpen }) => {
   return (
     <header className="bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm
                        sticky top-0 z-20 flex items-center justify-between px-4 md:px-6 py-3">
-      {/* Left: mobile hamburger + logo */}
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleHistory}
@@ -28,13 +27,11 @@ const Header: React.FC<HeaderProps> = ({ onToggleHistory, isHistoryOpen }) => {
         </Link>
       </div>
 
-      {/* Center label (desktop only) */}
       <div className="hidden md:flex items-center gap-2 text-sm text-gray-400 font-medium">
         <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
         AI Translator · English ↔ Balochi (Latin)
       </div>
 
-      {/* Right: history toggle */}
       <button
         onClick={onToggleHistory}
         className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200

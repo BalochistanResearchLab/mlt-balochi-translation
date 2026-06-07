@@ -3,33 +3,25 @@ Translation service — loads the model directly from Hugging Face Hub
 using the transformers library and runs inference locally.
 
 On first startup the model weights are downloaded from huggingface.co
-and cached in ~/.cache/huggingface.  Subsequent restarts are instant.
-
-Setup:
-  - Add HF_TOKEN to Replit Secrets if the model repo is private.
-  - For public models the token is optional but increases rate limits.
+and cached in ~/.cache/huggingface.  Subsequent restarts load from cache.
 """
 
 import os
 from typing import Literal
 
 import torch
+from huggingface_hub import login as hf_login
 from transformers import MarianMTModel, MarianTokenizer
 
 MODEL_ID = "shehzadkhalid04/bal-eng-latain-translation"
 
 DIRECTION_TAG: dict[str, str] = {
-    "en": ">>en<<",    # Balochi → English
-    "bal": ">>bal<<",  # English → Balochi
+    "en": ">>en<<",
+    "bal": ">>bal<<",
 }
 
 
 class HuggingFaceTranslator:
-    """
-    Loads MarianMT from the Hugging Face Hub and runs inference locally.
-    The model is downloaded once and cached; no inference API calls needed.
-    """
-
     def __init__(self) -> None:
         self._model: MarianMTModel | None = None
         self._tokenizer: MarianTokenizer | None = None
@@ -38,7 +30,13 @@ class HuggingFaceTranslator:
         self._load_model()
 
     def _load_model(self) -> None:
-        token = os.environ.get("HF_TOKEN") or None  # None = anonymous (public repos)
+        token = os.environ.get("HF_TOKEN") or None
+        if token:
+            try:
+                hf_login(token=token, add_to_git_credential=False)
+            except Exception:
+                pass
+
         print(f"[translator] Loading model '{MODEL_ID}' on device '{self._device}'…")
         try:
             self._tokenizer = MarianTokenizer.from_pretrained(
@@ -57,14 +55,14 @@ class HuggingFaceTranslator:
         if self._load_error:
             raise RuntimeError(
                 f"Model failed to load: {self._load_error}. "
-                "Check that HF_TOKEN is set correctly in Replit Secrets."
+                "Check HF_TOKEN is set in Replit Secrets."
             )
         if self._model is None or self._tokenizer is None:
             raise RuntimeError("Model is not loaded yet. Please try again in a moment.")
 
         if direction not in DIRECTION_TAG:
             raise ValueError(
-                f"Invalid direction '{direction}'. Use 'en' (→ English) or 'bal' (→ Balochi)."
+                f"Invalid direction '{direction}'. Use 'en' or 'bal'."
             )
 
         tag = DIRECTION_TAG[direction]
@@ -83,5 +81,4 @@ class HuggingFaceTranslator:
         return self._tokenizer.decode(output_ids[0], skip_special_tokens=True)
 
 
-# Singleton — imported by main.py
 translator_service = HuggingFaceTranslator()

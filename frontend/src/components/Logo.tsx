@@ -19,7 +19,6 @@ const Logo: React.FC<LogoProps> = ({ size = 'md', showWordmark = true, wordmarkL
 
   return (
     <div className={`flex items-center ${s.gap}`}>
-      {/* Icon mark */}
       <svg
         width={px}
         height={px}
@@ -52,7 +51,6 @@ const Logo: React.FC<LogoProps> = ({ size = 'md', showWordmark = true, wordmarkL
         <path d="M18 35L13 39L18 43" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
 
-      {/* Wordmark */}
       {showWordmark && (
         <div className="flex flex-col leading-none select-none" style={{ fontVariantLigatures: 'none' }}>
           <span
@@ -62,7 +60,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'md', showWordmark = true, wordmarkL
                 : 'bg-gradient-to-r from-[#2563EB] via-[#1D8EF5] to-[#06B6D4] bg-clip-text text-transparent'
               }`}
           >
-            Balochi-Latain <span className={wordmarkLight ? 'text-white/70' : 'opacity-70'}>AI</span>
+            Balóchi-Látini <span className={wordmarkLight ? 'text-white/70' : 'opacity-70'}>AI</span>
           </span>
           <span className={`font-medium tracking-wide ${
             size === 'sm' ? 'text-[9px]' : size === 'md' ? 'text-[10px]' : 'text-[11px]'

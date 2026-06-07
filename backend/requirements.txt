@@ -8,7 +8,9 @@ passlib[bcrypt]
 transformers>=4.0.0
 torch
 pydantic-settings
-axios
 Mako
 bcrypt
 safetensors
+sentencepiece
+sacremoses
+huggingface_hub

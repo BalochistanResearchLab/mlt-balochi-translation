@@ -20,7 +20,7 @@ const features = [
       </svg>
     ),
     title: 'Lightning Fast',
-    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model hosted on Hugging Face — results in seconds.',
+    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model — results in seconds.',
   },
   {
     icon: (
@@ -38,7 +38,7 @@ const features = [
       </svg>
     ),
     title: 'Community Feedback',
-    desc: 'Flag incorrect translations and submit corrections — building a golden dataset to continuously improve the model.',
+    desc: 'Rate translations, flag mistakes, and submit corrections — building a golden dataset to continuously improve the model.',
   },
   {
     icon: (
@@ -55,33 +55,40 @@ const steps = [
   {
     num: '01',
     title: 'Type your text',
-    desc: "Enter English or Balochi (Latin) text — the AI auto-detects which language you're typing.",
+    desc: "Enter English or Balochi (Latin) text in the input box — the AI auto-detects which language you're typing.",
   },
   {
     num: '02',
     title: 'Get instant translation',
-    desc: 'Our neural model translates via the Hugging Face API with high accuracy and cultural nuance.',
+    desc: 'Our fine-tuned MarianMT neural model — trained on 18,000+ sentence pairs — translates with high accuracy.',
   },
   {
     num: '03',
-    title: 'Copy & improve',
-    desc: 'Copy the result with one click, or flag a mistake to help train the next version of the model.',
+    title: 'Rate & improve',
+    desc: 'Give a thumbs up for good translations, or report a mistake with your correction to help train the next version.',
   },
 ];
 
 const stats = [
-  { value: '10K+', label: 'Translations served' },
-  { value: 'Latin', label: 'Script supported' },
-  { value: '95%', label: 'Model accuracy' },
-  { value: 'Free', label: 'Always free to use' },
+  { value: '18K+', label: 'Translations trained on', link: '#how-it-works' },
+  { value: 'Latin', label: 'Script supported', link: null },
+  { value: 'Open', label: 'Community feedback loop', link: null },
+  { value: 'Free', label: 'Always free to use', link: null },
 ];
 
 const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#070B18] text-white font-sans overflow-x-hidden selection:bg-blue-500/30">
 
+      {/* ── Experimental disclaimer banner ── */}
+      <div className="fixed top-0 left-0 right-0 z-[60] bg-amber-500/95 backdrop-blur-sm text-amber-950 text-center
+                      text-[12px] font-semibold px-4 py-2 leading-relaxed shadow-lg">
+        ⚗️ <strong>Public Preview — Experimental Model:</strong> This AI is still learning and may make mistakes.
+        Please <Link to="/dashboard" className="underline underline-offset-2 hover:text-amber-800">report errors</Link> to help us improve Balochi translation.
+      </div>
+
       {/* ── Nav ── */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-4
+      <nav className="fixed top-[36px] left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-4
                       bg-[#070B18]/80 backdrop-blur-xl border-b border-white/[0.06]">
         <Logo size="sm" wordmarkLight />
         <Link
@@ -95,15 +102,13 @@ const LandingPage: React.FC = () => {
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center
-                          px-6 pt-28 pb-20 overflow-hidden">
-        {/* Ambient glows */}
+                          px-6 pt-40 pb-20 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[900px] h-[600px]
                           bg-blue-700/18 rounded-full blur-[140px]" />
           <div className="absolute top-[30%] left-[38%] w-[500px] h-[400px]
                           bg-cyan-600/10 rounded-full blur-[100px]" />
         </div>
-        {/* Subtle grid */}
         <div className="absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage: 'linear-gradient(rgba(255,255,255,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.7) 1px,transparent 1px)',
@@ -112,9 +117,9 @@ const LandingPage: React.FC = () => {
 
         <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full
-                           border border-blue-500/25 bg-blue-500/10 text-blue-300 text-[13px] font-medium mb-8">
-            <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-            AI-Powered English ↔ Balochi (Latin) Translation
+                           border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[13px] font-medium mb-8">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            Public Preview · Experimental AI Model
           </span>
         </motion.div>
 
@@ -133,8 +138,8 @@ const LandingPage: React.FC = () => {
           variants={fadeUp} initial="hidden" animate="visible" custom={2}
           className="text-[17px] md:text-lg text-slate-400 max-w-xl mb-10 leading-relaxed"
         >
-          Balochi-Latain AI Translation uses a fine-tuned neural model to deliver accurate,
-          fast results between English and Balochi — helping preserve a language for the digital age.
+          Balóchi-Látini AI Translation uses a fine-tuned neural model trained on 18,000+ sentence pairs
+          to deliver fast, accurate English ↔ Balochi results — helping preserve a language for the digital age.
         </motion.p>
 
         <motion.div
@@ -159,6 +164,9 @@ const LandingPage: React.FC = () => {
                        text-slate-300 hover:text-white hover:border-white/20 transition-all duration-200
                        text-sm font-medium"
           >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             How it works
           </a>
         </motion.div>
@@ -179,19 +187,21 @@ const LandingPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] p-4">
-                  <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2.5">English</p>
+                  <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2.5">🇬🇧 English</p>
                   <p className="text-slate-200 text-sm leading-relaxed">"How are you today?"</p>
                 </div>
                 <div className="rounded-xl bg-blue-600/10 border border-blue-500/20 p-4">
-                  <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">Balochi (Latin)</p>
-                  <p className="text-slate-100 text-sm leading-relaxed font-medium">Che hál ent?</p>
+                  <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">
+                    <span className="font-bold text-cyan-300">ب</span> Balochi (Latin)
+                  </p>
+                  <p className="text-slate-100 text-sm leading-relaxed font-medium">Chónay, taw chón ay?</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-500">
                 <svg className="w-3 h-3 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 8 8">
                   <circle cx="4" cy="4" r="3" />
                 </svg>
-                Neural translation · Hugging Face API · High confidence
+                Neural translation · Trained on 18K+ pairs · High confidence
               </div>
             </div>
           </div>
@@ -207,10 +217,24 @@ const LandingPage: React.FC = () => {
               variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i * 0.15}
               className="text-center"
             >
-              <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                {s.value}
-              </p>
-              <p className="text-xs text-slate-500 mt-1.5 font-medium">{s.label}</p>
+              {s.link ? (
+                <a href={s.link} className="group block">
+                  <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent
+                                group-hover:from-cyan-400 group-hover:to-blue-400 transition-all duration-300">
+                    {s.value}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1.5 font-medium group-hover:text-slate-400 transition-colors underline underline-offset-2 decoration-slate-700">
+                    {s.label}
+                  </p>
+                </a>
+              ) : (
+                <>
+                  <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                    {s.value}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1.5 font-medium">{s.label}</p>
+                </>
+              )}
             </motion.div>
           ))}
         </div>
@@ -258,6 +282,10 @@ const LandingPage: React.FC = () => {
           >
             <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-[0.2em]">How it works</span>
             <h2 className="text-3xl md:text-4xl font-bold mt-3 text-white">Three steps to clarity</h2>
+            <p className="text-slate-400 mt-3 text-sm max-w-md mx-auto leading-relaxed">
+              Our model was trained on 18,000+ curated English–Balochi sentence pairs and improves continuously
+              through community feedback.
+            </p>
           </motion.div>
           <div className="space-y-6">
             {steps.map((s, i) => (
@@ -280,7 +308,48 @@ const LandingPage: React.FC = () => {
               </motion.div>
             ))}
           </div>
+
+          {/* CTA inside how-it-works */}
+          <motion.div
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0.6}
+            className="mt-10 text-center"
+          >
+            <Link
+              to="/dashboard"
+              className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full
+                         bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-[15px]
+                         shadow-2xl shadow-blue-900/50 hover:shadow-blue-700/60
+                         transition-all duration-300 hover:scale-[1.03]"
+            >
+              Start Translating Now
+              <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </Link>
+          </motion.div>
         </div>
+      </section>
+
+      {/* ── Experimental disclaimer section ── */}
+      <section className="px-6 md:px-14 py-16 max-w-3xl mx-auto">
+        <motion.div
+          variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
+          className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-8 text-center"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30
+                          flex items-center justify-center mx-auto mb-4">
+            <svg className="w-6 h-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-bold text-amber-300 mb-3">Experimental Model — Public Preview</h3>
+          <p className="text-slate-400 text-sm leading-relaxed max-w-lg mx-auto">
+            This is an experimental AI model for Balochi (Latin script) translation. It is still learning
+            and may make mistakes. Please use the <strong className="text-slate-300">Thumbs Up / Thumbs Down</strong> and{' '}
+            <strong className="text-slate-300">Report Mistake</strong> buttons to provide corrections —
+            every piece of feedback directly improves the next model version.
+          </p>
+        </motion.div>
       </section>
 
       {/* ── CTA ── */}
@@ -310,7 +379,7 @@ const LandingPage: React.FC = () => {
                        shadow-2xl shadow-blue-900/50 hover:shadow-blue-700/60
                        hover:scale-[1.04] transition-all duration-300"
           >
-            Launch Translator
+            Start Translating
             <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
@@ -322,7 +391,7 @@ const LandingPage: React.FC = () => {
       <footer className="border-t border-white/[0.06] px-6 md:px-14 py-8
                          flex flex-col md:flex-row items-center justify-between gap-4 text-slate-500 text-[13px]">
         <Logo size="sm" wordmarkLight />
-        <p>&copy; {new Date().getFullYear()} Balochi-Latain AI Translation. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Balóchi-Látini AI Translation. All rights reserved.</p>
         <p className="text-slate-600">Preserving Balochi through technology.</p>
       </footer>
     </div>

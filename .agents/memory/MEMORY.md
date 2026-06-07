@@ -1,0 +1,2 @@
+- [Feedback endpoint usage](feedback-endpoint.md) — thumbs-up uses issue_category "positive", no schema change needed; thumbs-down opens FeedbackModal.
+- [HF_TOKEN warning](hf-token-warning.md) — "unauthenticated requests" warning from HF Hub on startup is cosmetic; model is public and loads fine regardless.
