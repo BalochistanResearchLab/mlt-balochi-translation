@@ -78,6 +78,7 @@ const stats = [
 
 const LandingPage: React.FC = () => {
   const isAuthenticated = !!localStorage.getItem('token');
+  // With auth disabled, we always direct to chat
 
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans overflow-x-hidden selection:bg-blue-500/30">
@@ -85,27 +86,13 @@ const LandingPage: React.FC = () => {
       {/* Nav */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-3 md:py-4 bg-white/95 backdrop-blur-sm border-b border-gray-100">
         <Logo size="sm" wordmarkLight={false} />
-        <div className="flex items-center gap-4">
-          {!isAuthenticated ? (
-            <>
-              <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
-                Sign In
-              </Link>
-              <Link
-                to="/signup"
-                className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                Sign Up
-              </Link>
-            </>
-          ) : (
-            <Link
-              to="/dashboard"
-              className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              Dashboard →
-            </Link>
-          )}
+        <div className="flex items-center">
+          <Link
+            to="/chat"
+            className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md"
+          >
+            Start Translating
+          </Link>
         </div>
       </nav>
 
@@ -143,7 +130,7 @@ const LandingPage: React.FC = () => {
           className="flex flex-col sm:flex-row gap-4 items-center"
         >
           <Link
-            to="/dashboard"
+            to="/chat"
             className="group inline-flex items-center gap-2 px-8 py-3 rounded-full bg-blue-600 text-white font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
           >
             Start Translating

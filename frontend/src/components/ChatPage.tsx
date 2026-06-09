@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '../api/axios';
-import ConversationSidebar from './ConversationSidebar';
 import FeedbackModal from './FeedbackModal';
 import Logo from './Logo';
 
@@ -58,17 +57,12 @@ function getQualityScore(source: string, translation: string) {
 const TEMP_ID = -1;
 
 const ChatPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const conversationId = id ? parseInt(id) : null;
   const navigate = useNavigate();
 
   const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [inputText, setInputText] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
   const [error, setError] = useState('');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [sidebarRefreshKey, setSidebarRefreshKey] = useState(0);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [thumbsUpId, setThumbsUpId] = useState<number | null>(null);
   const [thumbsUpSubmitting, setThumbsUpSubmitting] = useState<number | null>(null);
@@ -87,16 +81,6 @@ const ChatPage: React.FC = () => {
   const charPct = Math.min((charCount / MAX_CHARS) * 100, 100);
   const charOverLimit = charCount > MAX_CHARS;
   const direction = 'bal';
-
-  useEffect(() => {
-    if (!conversationId || !localStorage.getItem('token')) { setMessages([]); return; }
-    setIsLoadingMessages(true);
-    setMessages([]);
-    apiClient.get(`/conversations/${conversationId}/messages`)
-      .then((res) => setMessages(res.data))
-      .catch(() => setError('Failed to load conversation. It may have been deleted.'))
-      .finally(() => setIsLoadingMessages(false));
-  }, [conversationId]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -124,14 +108,9 @@ const ChatPage: React.FC = () => {
     if (inputText) setError('');
   }, [inputText]);
 
-  const handleNewChat = useCallback(async () => {
-    try {
-      const res = await apiClient.post('/conversations/');
-      setSidebarRefreshKey((k) => k + 1);
-      navigate(`/chat/${res.data.id}`);
-    } catch {
-      setError('Failed to create new chat.');
-    }
+  const handleResetChat = React.useCallback(() => {
+    setMessages([]);
+    setError('');
   }, [navigate]);
 
   const handleTranslate = async () => {
@@ -144,24 +123,9 @@ const ChatPage: React.FC = () => {
     setShowLowConfidenceToast(false);
     setIsTranslating(true);
 
-    let convId = conversationId;
-    if (!convId) {
-      try {
-        const res = await apiClient.post('/conversations/');
-        convId = res.data.id;
-        setSidebarRefreshKey((k) => k + 1);
-        navigate(`/chat/${convId}`, { replace: true });
-      } catch {
-        setError('Failed to create conversation.');
-        setInputText(text);
-        setIsTranslating(false);
-        return;
-      }
-    }
-
     const optimisticUser: Message = {
       id: TEMP_ID,
-      conversation_id: convId,
+      conversation_id: 0,
       role: 'user',
       text,
       direction,
@@ -172,21 +136,30 @@ const ChatPage: React.FC = () => {
     const MAX_RETRIES = 3;
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
       try {
-        const res = await apiClient.post(`/conversations/${convId}/translate`, { text, direction });
-        const { user_message, assistant_message, title_updated } = res.data;
+        const res = await apiClient.post('/translate', { text, direction });
+        const translatedText = res.data.result;
+
+        const userMessage: Message = { ...optimisticUser, id: Date.now() };
+        const assistantMessage: Message = {
+          id: Date.now() + 1,
+          conversation_id: 0,
+          role: 'assistant',
+          text: translatedText,
+          direction,
+          created_at: new Date().toISOString(),
+        };
+
         setMessages((prev) => [
           ...prev.filter((m) => m.id !== TEMP_ID),
-          user_message,
-          assistant_message,
+          userMessage,
+          assistantMessage,
         ]);
 
-        const quality = getQualityScore(text, assistant_message.text);
+        const quality = getQualityScore(text, translatedText);
         if (quality.pct < 30) {
           setShowLowConfidenceToast(true);
           setTimeout(() => setShowLowConfidenceToast(false), 5000);
         }
-
-        if (title_updated) setSidebarRefreshKey((k) => k + 1);
         setIsTranslating(false);
         return;
       } catch (err: any) {
@@ -260,46 +233,27 @@ const ChatPage: React.FC = () => {
                         bg-cyan-100 rounded-full blur-[100px] opacity-40" />
       </div>
 
-      <ConversationSidebar
-        activeId={conversationId}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-        refreshKey={sidebarRefreshKey}
-        onNewChat={handleNewChat}
-      />
-
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
 
         {/* Header */}
         <header className="bg-white/80 backdrop-blur-xl sticky top-0 z-20 flex items-center justify-between px-4 md:px-6 py-3 flex-shrink-0">
-          <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="md:hidden p-2 rounded-xl hover:bg-gray-100 text-gray-600 transition-colors"
-            aria-label="Open sidebar"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-
-          <div className="hidden md:flex items-center">
+          <div className="flex items-center">
             <Logo size="md" />
           </div>
 
-          <div className="md:hidden absolute left-1/2 -translate-x-1/2">
-            <Logo size="sm" showWordmark={true} />
-          </div>
-
-          <button
-            onClick={handleNewChat}
+          {/* <button
+            onClick={handleResetChat}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold
-                       bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all duration-150"
+                       bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all duration-150
+                       disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={messages.length === 0}
+            title="Clear the current conversation"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             <span className="hidden sm:inline">New Chat</span>
-          </button>
+          </button> */}
         </header>
 
         {/* Chat area */}
@@ -312,7 +266,7 @@ const ChatPage: React.FC = () => {
           <div className="max-w-3xl mx-auto space-y-6">
 
             {/* Welcome state */}
-            {!conversationId && messages.length === 0 && (
+            {messages.length === 0 && (
               <div className="flex flex-col items-center justify-center pt-16 pb-8 text-center">
                 <div className="mb-4">
                   <Logo size="lg" showWordmark={false} />
@@ -327,18 +281,6 @@ const ChatPage: React.FC = () => {
               </div>
             )}
 
-            {/* Loading messages */}
-            {isLoadingMessages && (
-              <div className="flex justify-center py-12">
-                <div className="flex items-center gap-2.5 text-gray-500 text-sm">
-                  <svg className="w-5 h-5 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                  </svg>
-                  Loading conversation…
-                </div>
-              </div>
-            )}
 
             {/* Message pairs */}
             <AnimatePresence initial={false}>
@@ -507,7 +449,7 @@ const ChatPage: React.FC = () => {
         </AnimatePresence>
 
         {/* Input bar - Clean, no border, no background */}
-        <div className="fixed bottom-0 left-0 right-0 md:left-72 px-4 md:px-8 py-4 z-20">
+        <div className="fixed bottom-0 left-0 right-0 px-4 md:px-8 py-4 z-20">
           <div className="max-w-3xl mx-auto">
 
             {/* Direction + char count row - Centered */}

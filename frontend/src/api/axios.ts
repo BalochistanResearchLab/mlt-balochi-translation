@@ -10,10 +10,13 @@ const apiClient = axios.create({
 // Request interceptor
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // Auth system disabled: stop sending Authorization headers
+    /*
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    */
     return config;
   },
   (error: AxiosError) => {
@@ -25,24 +28,10 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    // Handle 401 Unauthorized
+    // Auth system disabled: stop automatic redirects to login
     if (error.response && error.response.status === 401) {
-      const token = localStorage.getItem('token');
-
-      // Only clear token and redirect if token exists (was a valid session)
-      if (token) {
-        localStorage.removeItem('token');
-
-        // Only redirect to login if the user is trying to access a protected route
-        const publicPaths = ['/', '/login', '/signup'];
-        const currentPath = window.location.pathname;
-
-        if (!publicPaths.includes(currentPath) && !currentPath.startsWith('/chat')) {
-          // Preserve the attempted URL for redirect after login
-          const returnUrl = encodeURIComponent(currentPath);
-          window.location.href = `/login?return=${returnUrl}`;
-        }
-      }
+      console.warn('Unauthorized access attempt ignored (Auth disabled)');
+      // localStorage.removeItem('token');
     }
 
     // Handle 403 Forbidden

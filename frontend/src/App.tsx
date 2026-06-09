@@ -13,23 +13,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Protected Chat Routes - Fixed */}
-        <Route
-          path="/chat"
-          element={
-            <ProtectedRoute>
-              <ChatPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/chat/:id"
-          element={
-            <ProtectedRoute>
-              <ChatPage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Chat Routes - Auth Disabled */}
+        <Route path="/chat" element={<ChatPage />} />
 
         {/* Legacy /dashboard redirect */}
         <Route path="/dashboard" element={<Navigate to="/chat" replace />} />
