@@ -111,9 +111,10 @@ async def generic_error_handler(request: Request, exc: Exception):
 
 
 # Include routers
-app.include_router(auth_router.router)
+# Authentication and Persistent Conversations are disabled for now
+# app.include_router(auth_router.router)
 app.include_router(feedback_router.router)
-app.include_router(conversations_router.router)
+# app.include_router(conversations_router.router)
 
 
 # Health endpoints
