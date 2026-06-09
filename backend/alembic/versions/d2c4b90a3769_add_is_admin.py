@@ -1,8 +1,8 @@
-"""Initial SQLite migration
+"""add is_admin
 
-Revision ID: e0fba04bd16f
-Revises: None
-Create Date: 2026-06-08 02:01:22.078450
+Revision ID: d2c4b90a3769
+Revises: 6215db7c7608
+Create Date: 2026-06-09 06:39:24.874346
 
 """
 from alembic import op
@@ -10,8 +10,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'e0fba04bd16f'
-down_revision = None
+revision = 'd2c4b90a3769'
+down_revision = '6215db7c7608'
 branch_labels = None
 depends_on = None
 

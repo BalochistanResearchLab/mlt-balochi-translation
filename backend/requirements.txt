@@ -9,8 +9,9 @@ transformers>=4.0.0
 torch
 pydantic-settings
 Mako
-bcrypt
+bcrypt==3.2.0
 safetensors
 sentencepiece
 sacremoses
 huggingface_hub
+python-multipart

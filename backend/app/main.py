@@ -19,6 +19,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.endpoints import feedback as feedback_router
+from app.api.endpoints import auth as auth_router
 from app.api.endpoints import conversations as conversations_router
 from app.core.database import engine
 from app.models.models import Base
@@ -27,7 +28,10 @@ from services.translator import translator_service
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Create all tables that do not yet exist on first boot."""
+    """
+    Create all tables that do not yet exist on first boot.
+    Note: This does not handle schema updates for existing tables.
+    """
     Base.metadata.create_all(bind=engine)
     yield
 
@@ -83,6 +87,12 @@ async def generic_error_handler(request: Request, exc: Exception):
 # ---------------------------------------------------------------------------
 # Routers
 # ---------------------------------------------------------------------------
+
+app.include_router(
+    auth_router.router,
+    prefix="/auth",
+    tags=["Auth"],
+)
 
 app.include_router(
     feedback_router.router,

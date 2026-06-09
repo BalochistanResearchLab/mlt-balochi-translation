@@ -15,8 +15,9 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.database import get_db
-from app.models.models import Conversation, Message
+from app.models.models import Conversation, Message, User
 from app.schemas.conversation_schemas import (
     ConversateTranslateRequest,
     ConversationCreate,
@@ -44,8 +45,9 @@ router = APIRouter()
 def create_conversation(
     payload: ConversationCreate = ConversationCreate(),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> Conversation:
-    conv = Conversation(title=payload.title)
+    conv = Conversation(title=payload.title, user_id=current_user.id)
     db.add(conv)
     db.commit()
     db.refresh(conv)
@@ -65,9 +67,11 @@ def list_conversations(
     skip: int = 0,
     limit: int = 200,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> List[ConversationSummary]:
     convs = (
         db.query(Conversation)
+        .filter(Conversation.user_id == current_user.id)
         .order_by(Conversation.updated_at.desc())
         .offset(skip)
         .limit(limit)
@@ -88,8 +92,9 @@ def list_conversations(
 def get_messages(
     conversation_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> List[Message]:
-    _get_or_404(conversation_id, db)
+    _get_or_404(conversation_id, db, current_user.id)
     return (
         db.query(Message)
         .filter(Message.conversation_id == conversation_id)
@@ -111,8 +116,9 @@ def rename_conversation(
     conversation_id: int,
     payload: ConversationRename,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> ConversationSummary:
-    conv = _get_or_404(conversation_id, db)
+    conv = _get_or_404(conversation_id, db, current_user.id)
     conv.title = payload.title.strip() or "New Chat"
     conv.updated_at = datetime.utcnow()
     db.commit()
@@ -132,8 +138,9 @@ def rename_conversation(
 def delete_conversation(
     conversation_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> None:
-    conv = _get_or_404(conversation_id, db)
+    conv = _get_or_404(conversation_id, db, current_user.id)
     db.delete(conv)
     db.commit()
 
@@ -151,8 +158,9 @@ def translate_in_conversation(
     conversation_id: int,
     payload: ConversateTranslateRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> ConversationTranslateResponse:
-    conv = _get_or_404(conversation_id, db)
+    conv = _get_or_404(conversation_id, db, current_user.id)
 
     if not payload.text.strip():
         raise HTTPException(
@@ -215,8 +223,11 @@ def translate_in_conversation(
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _get_or_404(conversation_id: int, db: Session) -> Conversation:
-    conv = db.query(Conversation).filter(Conversation.id == conversation_id).first()
+def _get_or_404(conversation_id: int, db: Session, user_id: int) -> Conversation:
+    conv = db.query(Conversation).filter(
+        Conversation.id == conversation_id,
+        Conversation.user_id == user_id
+    ).first()
     if not conv:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
