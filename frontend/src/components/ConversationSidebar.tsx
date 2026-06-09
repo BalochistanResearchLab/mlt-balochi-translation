@@ -22,7 +22,7 @@ interface Props {
 }
 
 function groupByDate(conversations: ConversationSummary[]) {
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
   const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
   const week = new Date(today); week.setDate(week.getDate() - 7);
 
@@ -34,7 +34,7 @@ function groupByDate(conversations: ConversationSummary[]) {
   ];
 
   conversations.forEach((c) => {
-    const d = new Date(c.updated_at); d.setHours(0,0,0,0);
+    const d = new Date(c.updated_at); d.setHours(0, 0, 0, 0);
     if (d >= today) groups[0].items.push(c);
     else if (d >= yesterday) groups[1].items.push(c);
     else if (d >= week) groups[2].items.push(c);
@@ -59,6 +59,10 @@ const ConversationSidebar: React.FC<Props> = ({
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const fetchConversations = useCallback(async () => {
+    if (!localStorage.getItem('token')) {
+      setIsLoading(false);
+      return;
+    }
     try {
       const res = await apiClient.get('/conversations/');
       setConversations(res.data);
@@ -77,6 +81,11 @@ const ConversationSidebar: React.FC<Props> = ({
     onClose();
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    window.location.href = '/';
+  };
+
   const startEdit = (e: React.MouseEvent, id: number, title: string) => {
     e.stopPropagation();
     setEditingId(id);
@@ -90,7 +99,7 @@ const ConversationSidebar: React.FC<Props> = ({
       setConversations((prev) =>
         prev.map((c) => (c.id === id ? { ...c, title: res.data.title } : c))
       );
-    } catch {}
+    } catch { }
     setEditingId(null);
   };
 
@@ -104,17 +113,17 @@ const ConversationSidebar: React.FC<Props> = ({
       await apiClient.delete(`/conversations/${id}`);
       setConversations((prev) => prev.filter((c) => c.id !== id));
       if (activeId === id) navigate('/chat');
-    } catch {}
+    } catch { }
     setDeletingId(null);
   };
 
   const groups = groupByDate(conversations);
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-[#070B18]">
       {/* Logo + new chat */}
       <div className="px-4 pt-5 pb-3 space-y-3 flex-shrink-0">
-        <Logo size="sm" />
+        <Logo size="sm" wordmarkLight />
         <button
           onClick={onNewChat}
           className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl
@@ -129,40 +138,40 @@ const ConversationSidebar: React.FC<Props> = ({
         </button>
       </div>
 
-      <div className="h-px bg-gray-100 mx-4" />
+      <div className="h-px bg-white/[0.06] mx-4" />
 
       {/* Conversation list */}
       <div
         className="flex-1 overflow-y-auto py-2 px-2"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: '#e5e7eb transparent' }}
+        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}
       >
         {isLoading ? (
           <div className="space-y-2 px-2 mt-2">
-            {[1,2,3].map((i) => (
-              <div key={i} className="h-12 rounded-xl bg-gray-100 animate-pulse" />
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-12 rounded-xl bg-white/[0.03] animate-pulse" />
             ))}
           </div>
         ) : conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-            <div className="w-12 h-12 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center mb-3">
-              <svg className="w-5 h-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.02] border border-white/[0.05] flex items-center justify-center mb-3">
+              <svg className="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
             </div>
-            <p className="text-sm font-medium text-gray-400">No chats yet</p>
-            <p className="text-xs text-gray-300 mt-1">Click New Chat to begin</p>
+            <p className="text-sm font-medium text-slate-500">No chats yet</p>
+            <p className="text-xs text-slate-600 mt-1">Click New Chat to begin</p>
           </div>
         ) : (
           groups.map((group) => (
-            <div key={group.label} className="mb-3">
-              <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest px-3 py-1.5">
+            <div key={group.label} className="mb-4">
+              <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest px-3 py-1.5">
                 {group.label}
               </p>
               {group.items.map((conv) => (
                 <div key={conv.id} className="relative group">
                   {deletingId === conv.id ? (
-                    <div className="mx-1 mb-1 p-3 rounded-xl bg-red-50 border border-red-100">
-                      <p className="text-[12px] text-red-700 font-medium mb-2">Delete this chat?</p>
+                    <div className="mx-1 mb-1 p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                      <p className="text-[12px] text-red-400 font-medium mb-2">Delete this chat?</p>
                       <div className="flex gap-2">
                         <button
                           onClick={() => confirmDelete(conv.id)}
@@ -173,8 +182,8 @@ const ConversationSidebar: React.FC<Props> = ({
                         </button>
                         <button
                           onClick={() => setDeletingId(null)}
-                          className="flex-1 py-1.5 rounded-lg bg-gray-100 text-gray-600 text-[12px] font-semibold
-                                     hover:bg-gray-200 transition-colors"
+                          className="flex-1 py-1.5 rounded-lg bg-white/10 text-slate-300 text-[12px] font-semibold
+                                     hover:bg-white/15 transition-colors"
                         >
                           Cancel
                         </button>
@@ -185,8 +194,8 @@ const ConversationSidebar: React.FC<Props> = ({
                       onClick={() => handleSelect(conv.id)}
                       className={`w-full text-left mx-1 mb-0.5 p-3 rounded-xl transition-all duration-150 pr-16
                                   ${activeId === conv.id
-                          ? 'bg-blue-50 border border-blue-100 text-blue-800'
-                          : 'hover:bg-gray-50 border border-transparent text-gray-700 hover:border-gray-100'
+                          ? 'bg-blue-500/10 border border-blue-500/20 text-blue-300'
+                          : 'hover:bg-white/[0.03] border border-transparent text-slate-400 hover:border-white/[0.05]'
                         }`}
                     >
                       {editingId === conv.id ? (
@@ -206,11 +215,11 @@ const ConversationSidebar: React.FC<Props> = ({
                         />
                       ) : (
                         <>
-                          <p className="text-[13px] font-semibold truncate leading-snug">{conv.title}</p>
+                          <p className={`text-[13px] font-semibold truncate leading-snug ${activeId === conv.id ? 'text-blue-300' : 'text-slate-200'}`}>{conv.title}</p>
                           {conv.preview && (
-                            <p className="text-[11px] text-gray-400 truncate mt-0.5">{conv.preview}</p>
+                            <p className="text-[11px] text-slate-500 truncate mt-0.5">{conv.preview}</p>
                           )}
-                          <p className="text-[10px] text-gray-300 mt-1">
+                          <p className="text-[10px] text-slate-600 mt-1">
                             {new Date(conv.updated_at).toLocaleDateString(undefined, {
                               month: 'short', day: 'numeric',
                             })}
@@ -226,7 +235,7 @@ const ConversationSidebar: React.FC<Props> = ({
                     <div className="absolute right-2 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5">
                       <button
                         onClick={(e) => startEdit(e, conv.id, conv.title)}
-                        className="p-1.5 rounded-lg hover:bg-blue-100 text-gray-300 hover:text-blue-600 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-blue-500/20 text-slate-600 hover:text-blue-400 transition-colors"
                         title="Rename"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -235,7 +244,7 @@ const ConversationSidebar: React.FC<Props> = ({
                       </button>
                       <button
                         onClick={(e) => handleDelete(e, conv.id)}
-                        className="p-1.5 rounded-lg hover:bg-red-50 text-gray-300 hover:text-red-500 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-600 hover:text-red-400 transition-colors"
                         title="Delete"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -252,8 +261,18 @@ const ConversationSidebar: React.FC<Props> = ({
       </div>
 
       {/* Footer */}
-      <div className="px-4 pb-4 pt-2 border-t border-gray-100 flex-shrink-0">
-        <p className="text-[10px] text-center text-gray-300">Chats saved to database</p>
+      <div className="px-4 pb-4 pt-3 border-t border-white/[0.06] flex-shrink-0 space-y-3">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-medium
+                     text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Logout
+        </button>
+        <p className="text-[10px] text-center text-slate-700">Balóchi-Látini AI</p>
       </div>
     </div>
   );
@@ -261,7 +280,7 @@ const ConversationSidebar: React.FC<Props> = ({
   return (
     <>
       {/* Desktop always-visible sidebar */}
-      <aside className="hidden md:flex flex-col w-72 flex-shrink-0 bg-white border-r border-gray-100 h-screen sticky top-0 overflow-hidden">
+      <aside className="hidden md:flex flex-col w-72 flex-shrink-0 bg-[#070B18] border-r border-white/[0.06] h-screen sticky top-0 overflow-hidden">
         <SidebarContent />
       </aside>
 
@@ -283,11 +302,11 @@ const ConversationSidebar: React.FC<Props> = ({
           initial={false}
           animate={{ x: isOpen ? 0 : '-100%' }}
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-          className="fixed inset-y-0 left-0 w-72 bg-white border-r border-gray-100 shadow-2xl z-50 flex flex-col overflow-hidden"
+          className="fixed inset-y-0 left-0 w-72 bg-[#070B18] border-r border-white/[0.06] shadow-2xl z-50 flex flex-col overflow-hidden"
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 md:hidden">
-            <span className="text-sm font-bold text-gray-800">Chats</span>
-            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06] md:hidden">
+            <span className="text-sm font-bold text-white">Chats</span>
+            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>

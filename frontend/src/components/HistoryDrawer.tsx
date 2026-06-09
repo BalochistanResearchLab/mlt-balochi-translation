@@ -129,7 +129,6 @@ const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ isOpen, onClose }) => {
             Clear all history
           </button>
         )}
-        <p className="text-center text-[11px] text-gray-300">Stored locally in your browser</p>
       </div>
     </>
   );

@@ -20,7 +20,7 @@ const features = [
       </svg>
     ),
     title: 'Lightning Fast',
-    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model — results in seconds.',
+    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model - results in seconds.',
   },
   {
     icon: (
@@ -60,7 +60,7 @@ const steps = [
   {
     num: '02',
     title: 'Get instant translation',
-    desc: 'Our fine-tuned MarianMT neural model — trained on 18,000+ sentence pairs — translates with high accuracy.',
+    desc: 'Our fine-tuned MarianMT neural model — trained on 21,000+ sentence pairs — translates with high accuracy.',
   },
   {
     num: '03',
@@ -70,39 +70,58 @@ const steps = [
 ];
 
 const stats = [
-  { value: '18K+', label: 'Translations trained on', link: '#how-it-works' },
+  { value: '21K+', label: 'Translations trained on', link: '#how-it-works' },
   { value: 'Latin', label: 'Script supported', link: null },
   { value: 'Open', label: 'Community feedback loop', link: null },
   { value: 'Free', label: 'Always free to use', link: null },
 ];
 
 const LandingPage: React.FC = () => {
+  const isAuthenticated = !!localStorage.getItem('token');
+
   return (
     <div className="min-h-screen bg-[#070B18] text-white font-sans overflow-x-hidden selection:bg-blue-500/30">
 
       {/* ── Experimental disclaimer banner ── */}
-      <div className="fixed top-0 left-0 right-0 z-[60] bg-amber-500/95 backdrop-blur-sm text-amber-950 text-center
-                      text-[12px] font-semibold px-4 py-2 leading-relaxed shadow-lg">
-        ⚗️ <strong>Public Preview — Experimental Model:</strong> This AI is still learning and may make mistakes.
+      <div className="fixed top-0 left-0 right-0 z-[60] bg-amber-500/95 backdrop-blur-sm text-amber-950 text-center 
+                      text-[10px] md:text-[12px] font-semibold px-4 py-1.5 md:py-2 leading-relaxed shadow-lg">
+        ⚗️ <strong>Public Preview:</strong> AI is learning and may make mistakes.
         Please <Link to="/dashboard" className="underline underline-offset-2 hover:text-amber-800">report errors</Link> to help us improve Balochi translation.
       </div>
 
       {/* ── Nav ── */}
-      <nav className="fixed top-[36px] left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-4
+      <nav className="fixed top-[52px] md:top-[36px] left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-3 md:py-4
                       bg-[#070B18]/80 backdrop-blur-xl border-b border-white/[0.06]">
         <Logo size="sm" wordmarkLight />
-        <Link
-          to="/dashboard"
-          className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500
-                     transition-all duration-200 shadow-lg shadow-blue-900/40 hover:shadow-blue-700/50"
-        >
-          Open Translator →
-        </Link>
+        <div className="flex items-center gap-4">
+          {!isAuthenticated ? (
+            <>
+              <Link to="/login" className="text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                Sign In
+              </Link>
+              <Link
+                to="/signup"
+                className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500
+                           transition-all duration-200 shadow-lg shadow-blue-900/40 hover:shadow-blue-700/50"
+              >
+                Sign Up
+              </Link>
+            </>
+          ) : (
+            <Link
+              to="/dashboard"
+              className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500
+                         transition-all duration-200 shadow-lg shadow-blue-900/40 hover:shadow-blue-700/50"
+            >
+              Open Dashboard →
+            </Link>
+          )}
+        </div>
       </nav>
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center
-                          px-6 pt-40 pb-20 overflow-hidden">
+                          px-6 pt-52 md:pt-40 pb-20 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[900px] h-[600px]
                           bg-blue-700/18 rounded-full blur-[140px]" />
@@ -125,7 +144,7 @@ const LandingPage: React.FC = () => {
 
         <motion.h1
           variants={fadeUp} initial="hidden" animate="visible" custom={1}
-          className="text-5xl md:text-[72px] font-extrabold leading-[1.08] tracking-[-0.02em] mb-6 max-w-4xl"
+          className="text-3xl sm:text-4xl md:text-6xl lg:text-[72px] font-extrabold leading-[1.1] md:leading-[1.08] tracking-[-0.02em] mb-6 max-w-4xl"
         >
           Bridge the Language Gap
           <br />
@@ -136,9 +155,9 @@ const LandingPage: React.FC = () => {
 
         <motion.p
           variants={fadeUp} initial="hidden" animate="visible" custom={2}
-          className="text-[17px] md:text-lg text-slate-400 max-w-xl mb-10 leading-relaxed"
+          className="text-base md:text-lg text-slate-400 max-w-xl mb-10 leading-relaxed"
         >
-          Balóchi-Látini AI Translation uses a fine-tuned neural model trained on 18,000+ sentence pairs
+          Balóchi-Látini AI Translation uses a fine-tuned neural model trained on 21,000+ sentence pairs
           to deliver fast, accurate English ↔ Balochi results - helping preserve a language for the digital age.
         </motion.p>
 
@@ -185,14 +204,14 @@ const LandingPage: React.FC = () => {
                 <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
                 <span className="ml-auto text-[11px] text-slate-500 font-mono tracking-wide">Balóchi Látini AI</span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] p-4">
                   <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2.5">🇬🇧 English</p>
                   <p className="text-slate-200 text-sm leading-relaxed">"How are you?"</p>
                 </div>
                 <div className="rounded-xl bg-blue-600/10 border border-blue-500/20 p-4">
                   <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">
-                    <span className="font-bold text-cyan-300">ب</span> Balóchi (Látini)
+                    <span className="font-bold text-cyan-300">Balóchi Látini</span>
                   </p>
                   <p className="text-slate-100 text-sm leading-relaxed font-medium">taw chón ay?</p>
                 </div>
@@ -201,7 +220,7 @@ const LandingPage: React.FC = () => {
                 <svg className="w-3 h-3 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 8 8">
                   <circle cx="4" cy="4" r="3" />
                 </svg>
-                Neural translation · Trained on 18K+ pairs · High confidence
+                Neural translation · Trained on 21K+ pairs · High confidence
               </div>
             </div>
           </div>
@@ -241,7 +260,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* ── Features ── */}
-      <section className="px-6 md:px-14 py-28 max-w-5xl mx-auto">
+      <section className="px-6 md:px-14 py-16 md:py-28 max-w-5xl mx-auto">
         <motion.div
           variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
           className="text-center mb-16"
@@ -274,7 +293,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* ── How it works ── */}
-      <section id="how-it-works" className="px-6 md:px-14 py-28 bg-white/[0.018] border-y border-white/[0.06]">
+      <section id="how-it-works" className="px-6 md:px-14 py-16 md:py-28 bg-white/[0.018] border-y border-white/[0.06]">
         <div className="max-w-3xl mx-auto">
           <motion.div
             variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
@@ -283,7 +302,7 @@ const LandingPage: React.FC = () => {
             <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-[0.2em]">How it works</span>
             <h2 className="text-3xl md:text-4xl font-bold mt-3 text-white">Three steps to clarity</h2>
             <p className="text-slate-400 mt-3 text-sm max-w-md mx-auto leading-relaxed">
-              Our model was trained on 18,000+ curated English–Balochi sentence pairs and improves continuously
+              Our model was trained on 21,000+ curated English–Balochi sentence pairs and improves continuously
               through community feedback.
             </p>
           </motion.div>
@@ -353,7 +372,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* ── CTA ── */}
-      <section className="relative px-6 md:px-14 py-36 text-center overflow-hidden">
+      <section className="relative px-6 md:px-14 py-20 md:py-36 text-center overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px]
                           bg-blue-700/16 rounded-full blur-[120px]" />
