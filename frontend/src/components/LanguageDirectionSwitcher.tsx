@@ -35,7 +35,10 @@ const LanguageDirectionSwitcher: React.FC<LanguageDirectionSwitcherProps> = ({ o
     >
       <button
         onClick={handleSwitch}
-        className="p-3 bg-primary text-white rounded-full shadow-md hover:bg-secondary transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        className="p-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-full 
+                   shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-300 
+                   hover:from-blue-500 hover:to-blue-400 transition-all duration-200 
+                   focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
         aria-label="Switch language direction"
       >
         <SwitchIcon />

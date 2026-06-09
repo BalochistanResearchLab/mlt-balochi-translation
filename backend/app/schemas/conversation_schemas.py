@@ -1,7 +1,13 @@
 from datetime import datetime
 from typing import List, Optional
+from enum import Enum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
+
+
+class Direction(str, Enum):
+    BALOCHI = "bal"
+    ENGLISH = "en"
 
 
 class MessageOut(BaseModel):
@@ -37,16 +43,32 @@ class ConversationDetail(BaseModel):
 
 
 class ConversationCreate(BaseModel):
-    title: str = "New Chat"
+    title: str = Field(default="New Chat", max_length=200, min_length=1)
 
 
 class ConversationRename(BaseModel):
-    title: str
+    title: str = Field(..., min_length=1, max_length=200)
+    
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, v: str) -> str:
+        stripped = v.strip()
+        if not stripped:
+            raise ValueError("Title cannot be empty")
+        return stripped
 
 
 class ConversateTranslateRequest(BaseModel):
-    text: str
-    direction: str  # "bal" → output Balochi; "en" → output English
+    text: str = Field(..., min_length=1, max_length=5000)
+    direction: Direction
+    
+    @field_validator("text")
+    @classmethod
+    def validate_text(cls, v: str) -> str:
+        stripped = v.strip()
+        if not stripped:
+            raise ValueError("Text cannot be empty")
+        return stripped
 
 
 class ConversationTranslateResponse(BaseModel):
@@ -54,3 +76,5 @@ class ConversationTranslateResponse(BaseModel):
     assistant_message: MessageOut
     title: str
     title_updated: bool
+
+    model_config = {"from_attributes": True}

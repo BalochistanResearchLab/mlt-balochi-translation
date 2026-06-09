@@ -13,7 +13,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Protected Chat Routes */}
+        {/* Protected Chat Routes - Fixed */}
         <Route
           path="/chat"
           element={

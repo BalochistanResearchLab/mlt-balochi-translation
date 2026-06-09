@@ -21,15 +21,14 @@ from app.models.models import Conversation, Message, User
 from app.schemas.conversation_schemas import (
     ConversateTranslateRequest,
     ConversationCreate,
-    ConversationDetail,
     ConversationRename,
     ConversationSummary,
     ConversationTranslateResponse,
     MessageOut,
 )
-from services.translator import translator_service
+from  services.translator import translator_service
 
-router = APIRouter()
+router = APIRouter(prefix="/conversations", tags=["conversations"])
 
 
 # ---------------------------------------------------------------------------
@@ -46,7 +45,7 @@ def create_conversation(
     payload: ConversationCreate = ConversationCreate(),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> Conversation:
+) -> ConversationSummary:
     conv = Conversation(title=payload.title, user_id=current_user.id)
     db.add(conv)
     db.commit()
@@ -93,14 +92,15 @@ def get_messages(
     conversation_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> List[Message]:
+) -> List[MessageOut]:
     _get_or_404(conversation_id, db, current_user.id)
-    return (
+    messages = (
         db.query(Message)
         .filter(Message.conversation_id == conversation_id)
         .order_by(Message.created_at)
         .all()
     )
+    return [MessageOut.model_validate(m) for m in messages]
 
 
 # ---------------------------------------------------------------------------
@@ -176,7 +176,7 @@ def translate_in_conversation(
             detail=str(exc),
         )
 
-    # Count existing messages before this turn to detect first message
+    # Count existing messages before this turn
     existing_count = (
         db.query(Message)
         .filter(Message.conversation_id == conversation_id)

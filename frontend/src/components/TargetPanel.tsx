@@ -23,12 +23,6 @@ const FlagIcon = () => (
     <path strokeLinecap="round" strokeLinejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
   </svg>
 );
-const SaveIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-  </svg>
-);
-
 
 interface TargetPanelProps {
   onReportMistake: (translationId: number | null, originalText: string) => void;
@@ -49,7 +43,7 @@ const TargetPanel: React.FC<TargetPanelProps> = ({ onReportMistake, lastTranslat
     const file = new Blob([currentTranslatedText], { type: 'text/plain' });
     element.href = URL.createObjectURL(file);
     element.download = "translation.txt";
-    document.body.appendChild(element); // Required for this to work in FireFox
+    document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
   };
@@ -72,19 +66,19 @@ const TargetPanel: React.FC<TargetPanelProps> = ({ onReportMistake, lastTranslat
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: 0.2 }}
-      className="flex-1 bg-surface rounded-xl shadow-md p-6 flex flex-col border border-gray-200 relative"
+      className="flex-1 bg-white rounded-xl shadow-lg p-6 flex flex-col relative"
     >
-      <h2 className="text-lg font-semibold text-text-primary mb-4">Translation Output</h2>
-      <div className="flex-1 w-full p-3 text-lg bg-gray-50 rounded-lg outline-none resize-none custom-scrollbar text-text-primary border border-gray-200 overflow-y-auto"> {/* Added overflow-y-auto */}
+      <h2 className="text-lg font-semibold text-gray-900 mb-4">Translation Output</h2>
+      <div className="flex-1 w-full p-3 text-lg bg-gray-50 rounded-lg outline-none resize-none text-gray-800 border border-gray-200 overflow-y-auto">
         {currentTranslatedText || "Your translation will appear here."}
       </div>
 
-      <div className="flex justify-between items-center mt-4 border-t border-gray-200 pt-4">
+      <div className="flex justify-between items-center mt-4 pt-4">
         <div className="flex space-x-3">
           <button
             onClick={handleCopy}
             disabled={!currentTranslatedText}
-            className="flex items-center text-text-secondary hover:text-primary transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Copy translation"
           >
             <CopyIcon />
@@ -93,7 +87,7 @@ const TargetPanel: React.FC<TargetPanelProps> = ({ onReportMistake, lastTranslat
           <button
             onClick={handleDownload}
             disabled={!currentTranslatedText}
-            className="flex items-center text-text-secondary hover:text-primary transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Download translation"
           >
             <DownloadIcon />
@@ -102,7 +96,7 @@ const TargetPanel: React.FC<TargetPanelProps> = ({ onReportMistake, lastTranslat
           <button
             onClick={handleShare}
             disabled={!currentTranslatedText}
-            className="flex items-center text-text-secondary hover:text-primary transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Share translation"
           >
             <ShareIcon />
@@ -112,7 +106,7 @@ const TargetPanel: React.FC<TargetPanelProps> = ({ onReportMistake, lastTranslat
         <button
           onClick={() => onReportMistake(lastTranslationId, lastOriginalText)}
           disabled={!lastTranslationId}
-          className="flex items-center text-text-secondary hover:text-red-600 transition-colors duration-200 p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center text-gray-500 hover:text-red-600 transition-colors duration-200 p-2 rounded-md hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Report mistake"
         >
           <FlagIcon />

@@ -10,8 +10,7 @@ Database connection string:
 from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 
@@ -25,6 +24,7 @@ class User(Base):
     username = Column(String(50), unique=True, index=True, nullable=False)
     email = Column(String(100), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
     is_admin = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
@@ -36,7 +36,6 @@ class Feedback(Base):
     Stores user-submitted translation corrections — the 'golden dataset'
     used to retrain and evaluate the model over time.
     """
-
     __tablename__ = "feedback"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -52,14 +51,13 @@ class Conversation(Base):
     A named chat thread. Each conversation contains multiple messages.
     Title is auto-set from the first user message.
     """
-
     __tablename__ = "conversations"
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(200), nullable=False, default="New Chat")
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     user = relationship("User", back_populates="conversations")
     messages = relationship(
@@ -78,7 +76,6 @@ class Message(Base):
     direction = 'bal'  → source was English, output is Balochi
     direction = 'en'   → source was Balochi, output is English
     """
-
     __tablename__ = "messages"
 
     id = Column(Integer, primary_key=True, index=True)

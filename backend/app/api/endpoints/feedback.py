@@ -2,6 +2,7 @@
 POST /feedback — submit a translation correction.
 GET  /feedback — list all submissions (no auth required for now; add
                  IP-rate-limiting or admin auth before going to prod).
+DELETE /feedback/{id} — delete a feedback record (admin only).
 """
 
 from typing import List
@@ -14,10 +15,9 @@ from app.models.models import Feedback
 from app.schemas.feedback_schemas import (
     FeedbackCreate,
     FeedbackResponse,
-    FeedbackUpdate,
 )
 
-router = APIRouter()
+router = APIRouter(prefix="/feedback", tags=["feedback"])
 
 
 @router.post(
@@ -29,7 +29,7 @@ router = APIRouter()
 def submit_feedback(
     payload: FeedbackCreate,
     db: Session = Depends(get_db),
-) -> Feedback:
+) -> FeedbackResponse:
     """
     Accept a user correction and persist it to the feedback table.
 
@@ -45,7 +45,7 @@ def submit_feedback(
     db.add(record)
     db.commit()
     db.refresh(record)
-    return record
+    return FeedbackResponse.model_validate(record)
 
 
 @router.get(
@@ -57,15 +57,16 @@ def list_feedback(
     skip: int = 0,
     limit: int = 100,
     db: Session = Depends(get_db),
-) -> List[Feedback]:
+) -> List[FeedbackResponse]:
     """Return paginated feedback records, newest first."""
-    return (
+    records = (
         db.query(Feedback)
         .order_by(Feedback.created_at.desc())
         .offset(skip)
         .limit(limit)
         .all()
     )
+    return [FeedbackResponse.model_validate(r) for r in records]
 
 
 @router.delete(

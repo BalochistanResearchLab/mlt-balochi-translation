@@ -29,14 +29,14 @@ const SourcePanel: React.FC<SourcePanelProps> = ({ onTranslate, isLoading }) => 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const characterCount = currentSourceText.length;
-  const maxCharacters = 5000; // Example max characters
+  const maxCharacters = 5000;
 
   // Auto-adjust textarea height and handle overflow
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       const newHeight = textareaRef.current.scrollHeight;
-      textareaRef.current.style.height = `${Math.min(newHeight, 300)}px`; // Cap at 300px for SourcePanel
+      textareaRef.current.style.height = `${Math.min(newHeight, 300)}px`;
       textareaRef.current.style.overflowY = newHeight > 300 ? 'auto' : 'hidden';
     }
   }, [currentSourceText]);
@@ -47,12 +47,11 @@ const SourcePanel: React.FC<SourcePanelProps> = ({ onTranslate, isLoading }) => 
       setSourceText(text);
     } catch (err) {
       console.error('Failed to read clipboard contents: ', err);
-      // Optionally, show a user-friendly error message
     }
   };
 
   const detectedLanguage = useMemo(() => {
-    const balochiRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/; // Arabic script range
+    const balochiRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
     if (balochiRegex.test(currentSourceText)) {
       return 'Balochi';
     }
@@ -64,30 +63,30 @@ const SourcePanel: React.FC<SourcePanelProps> = ({ onTranslate, isLoading }) => 
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: 0.1 }}
-      className="flex-1 bg-surface rounded-xl shadow-md p-6 flex flex-col border border-gray-200 relative"
+      className="flex-1 bg-white rounded-xl shadow-lg p-6 flex flex-col relative"
     >
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold text-text-primary">Source Text</h2>
-        <span className="text-sm text-text-secondary px-3 py-1 bg-gray-100 rounded-full">
+        <h2 className="text-lg font-semibold text-gray-900">Source Text</h2>
+        <span className="text-sm text-gray-600 px-3 py-1 bg-gray-100 rounded-full">
           {detectedLanguage}
         </span>
       </div>
 
       <textarea
-        id="source-textarea" // Added ID for potential focus
+        id="source-textarea"
         ref={textareaRef}
-        className="flex-1 w-full p-3 text-lg bg-transparent outline-none resize-none custom-scrollbar"
+        className="flex-1 w-full p-3 text-lg bg-transparent outline-none resize-none text-gray-800 placeholder-gray-400"
         placeholder="Enter English or Balochi text..."
         value={currentSourceText}
         onChange={(e) => setSourceText(e.target.value)}
         maxLength={maxCharacters}
-      ></textarea>
+      />
 
-      <div className="flex justify-between items-center mt-4 border-t border-gray-200 pt-4">
+      <div className="flex justify-between items-center mt-4 pt-4">
         <div className="flex space-x-3">
           <button
             onClick={() => setSourceText('')}
-            className="flex items-center text-text-secondary hover:text-primary transition-colors duration-200 p-2 rounded-md hover:bg-gray-100"
+            className="flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200 p-2 rounded-md hover:bg-gray-100"
             aria-label="Clear text"
           >
             <ClearIcon />
@@ -95,7 +94,7 @@ const SourcePanel: React.FC<SourcePanelProps> = ({ onTranslate, isLoading }) => 
           </button>
           <button
             onClick={handlePaste}
-            className="flex items-center text-text-secondary hover:text-primary transition-colors duration-200 p-2 rounded-md hover:bg-gray-100"
+            className="flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200 p-2 rounded-md hover:bg-gray-100"
             aria-label="Paste text"
           >
             <PasteIcon />
@@ -103,13 +102,15 @@ const SourcePanel: React.FC<SourcePanelProps> = ({ onTranslate, isLoading }) => 
           </button>
         </div>
         <div className="flex items-center space-x-3">
-          <span className="text-sm text-text-secondary">
+          <span className="text-sm text-gray-500">
             {characterCount}/{maxCharacters}
           </span>
           <button
             onClick={onTranslate}
             disabled={isLoading || !currentSourceText.trim()}
-            className="flex items-center px-4 py-2 bg-primary text-white rounded-lg shadow-md hover:bg-secondary transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-lg 
+                       shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-300 transition-all duration-200 
+                       disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Translate"
           >
             {isLoading ? (
@@ -127,18 +128,18 @@ const SourcePanel: React.FC<SourcePanelProps> = ({ onTranslate, isLoading }) => 
 
       {/* Loading Overlay */}
       {isLoading && (
-        <div className="absolute inset-0 bg-surface bg-opacity-70 flex items-center justify-center rounded-xl z-10">
+        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-xl z-10">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex flex-col items-center text-primary"
+            className="flex flex-col items-center text-blue-600"
           >
-            <svg className="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <svg className="animate-spin h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <p className="mt-2 text-md">Generating Translation...</p>
+            <p className="mt-2 text-md text-gray-700">Generating Translation...</p>
           </motion.div>
         </div>
       )}

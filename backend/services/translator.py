@@ -12,7 +12,6 @@ from typing import Literal
 import torch
 from huggingface_hub import hf_hub_download
 from transformers import MarianMTModel, MarianTokenizer
-from fastapi import HTTPException # Import HTTPException
 
 MODEL_ID = "shehzadkhalid04/balochi-latani"
 SUBFOLDER = "balochi_model_final"
@@ -71,15 +70,16 @@ class HuggingFaceTranslator:
 
     def translate(self, text: str, direction: Literal["en", "bal"]) -> str:
         if direction == "en":
-            raise HTTPException(
-                status_code=400,
-                detail="Balochi input is coming soon. Currently only English → Balochi is supported."
+            raise ValueError(
+                "Balochi input is coming soon. Currently only English → Balochi is supported."
             )
 
         if self._load_error:
-            raise RuntimeError(f"Model failed to load: {self._load_error}.")
+            raise RuntimeError(f"Model failed to load: {self._load_error}")
+        
         if self._model is None or self._tokenizer is None:
             raise RuntimeError("Model is not loaded yet. Please try again in a moment.")
+        
         if direction not in DIRECTION_TAG:
             raise ValueError(
                 f"Invalid direction '{direction}'. Use 'en' (Balochi→English) or 'bal' (English→Balochi)."
@@ -108,5 +108,4 @@ class HuggingFaceTranslator:
         return result
 
 
-# Singleton — imported by main.py
 translator_service = HuggingFaceTranslator()

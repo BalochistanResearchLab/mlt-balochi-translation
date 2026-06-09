@@ -80,29 +80,20 @@ const LandingPage: React.FC = () => {
   const isAuthenticated = !!localStorage.getItem('token');
 
   return (
-    <div className="min-h-screen bg-[#070B18] text-white font-sans overflow-x-hidden selection:bg-blue-500/30">
+    <div className="min-h-screen bg-white text-gray-900 font-sans overflow-x-hidden selection:bg-blue-500/30">
 
-      {/* ── Experimental disclaimer banner ── */}
-      <div className="fixed top-0 left-0 right-0 z-[60] bg-amber-500/95 backdrop-blur-sm text-amber-950 text-center 
-                      text-[10px] md:text-[12px] font-semibold px-4 py-1.5 md:py-2 leading-relaxed shadow-lg">
-        ⚗️ <strong>Public Preview:</strong> AI is learning and may make mistakes.
-        Please <Link to="/dashboard" className="underline underline-offset-2 hover:text-amber-800">report errors</Link> to help us improve Balochi translation.
-      </div>
-
-      {/* ── Nav ── */}
-      <nav className="fixed top-[52px] md:top-[36px] left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-3 md:py-4
-                      bg-[#070B18]/80 backdrop-blur-xl border-b border-white/[0.06]">
-        <Logo size="sm" wordmarkLight />
+      {/* Nav */}
+      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-14 py-3 md:py-4 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <Logo size="sm" wordmarkLight={false} />
         <div className="flex items-center gap-4">
           {!isAuthenticated ? (
             <>
-              <Link to="/login" className="text-sm font-medium text-slate-300 hover:text-white transition-colors">
+              <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
                 Sign In
               </Link>
               <Link
                 to="/signup"
-                className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500
-                           transition-all duration-200 shadow-lg shadow-blue-900/40 hover:shadow-blue-700/50"
+                className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md"
               >
                 Sign Up
               </Link>
@@ -110,52 +101,38 @@ const LandingPage: React.FC = () => {
           ) : (
             <Link
               to="/dashboard"
-              className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500
-                         transition-all duration-200 shadow-lg shadow-blue-900/40 hover:shadow-blue-700/50"
+              className="text-sm font-semibold px-5 py-2.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md"
             >
-              Open Dashboard →
+              Dashboard →
             </Link>
           )}
         </div>
       </nav>
 
-      {/* ── Hero ── */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center
-                          px-6 pt-52 md:pt-40 pb-20 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[900px] h-[600px]
-                          bg-blue-700/18 rounded-full blur-[140px]" />
-          <div className="absolute top-[30%] left-[38%] w-[500px] h-[400px]
-                          bg-cyan-600/10 rounded-full blur-[100px]" />
-        </div>
-        <div className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.7) 1px,transparent 1px)',
-            backgroundSize: '64px 64px',
-          }} />
+      {/* Hero - Removed heavy background shades */}
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-32 md:pt-40 pb-20">
 
         <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full
-                           border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[13px] font-medium mb-8">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700 text-[13px] font-medium mb-8">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
             Public Preview · Experimental AI Model
           </span>
         </motion.div>
 
         <motion.h1
           variants={fadeUp} initial="hidden" animate="visible" custom={1}
-          className="text-3xl sm:text-4xl md:text-6xl lg:text-[72px] font-extrabold leading-[1.1] md:leading-[1.08] tracking-[-0.02em] mb-6 max-w-4xl"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.2] mb-6 max-w-4xl"
         >
           Bridge the Language Gap
           <br />
-          <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent">
+          <span className="text-blue-600">
             with Intelligent AI
           </span>
         </motion.h1>
 
         <motion.p
           variants={fadeUp} initial="hidden" animate="visible" custom={2}
-          className="text-base md:text-lg text-slate-400 max-w-xl mb-10 leading-relaxed"
+          className="text-base md:text-lg text-gray-600 max-w-2xl mb-10 leading-relaxed"
         >
           Balóchi-Látini AI Translation uses a fine-tuned neural model trained on 21,000+ sentence pairs
           to deliver fast, accurate English ↔ Balochi results - helping preserve a language for the digital age.
@@ -163,14 +140,11 @@ const LandingPage: React.FC = () => {
 
         <motion.div
           variants={fadeUp} initial="hidden" animate="visible" custom={3}
-          className="flex flex-col sm:flex-row gap-3 items-center"
+          className="flex flex-col sm:flex-row gap-4 items-center"
         >
           <Link
             to="/dashboard"
-            className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full
-                       bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-[15px]
-                       shadow-2xl shadow-blue-900/50 hover:shadow-blue-700/60
-                       transition-all duration-300 hover:scale-[1.03]"
+            className="group inline-flex items-center gap-2 px-8 py-3 rounded-full bg-blue-600 text-white font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
           >
             Start Translating
             <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -179,9 +153,7 @@ const LandingPage: React.FC = () => {
           </Link>
           <a
             href="#how-it-works"
-            className="inline-flex items-center gap-2 px-6 py-4 rounded-full border border-white/10
-                       text-slate-300 hover:text-white hover:border-white/20 transition-all duration-200
-                       text-sm font-medium"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-all duration-200 text-sm font-medium"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -193,43 +165,38 @@ const LandingPage: React.FC = () => {
         {/* Demo preview card */}
         <motion.div
           variants={fadeUp} initial="hidden" animate="visible" custom={4}
-          className="mt-20 w-full max-w-xl mx-auto"
+          className="mt-20 w-full max-w-2xl mx-auto"
         >
-          <div className="relative">
-            <div className="absolute -inset-px rounded-2xl bg-gradient-to-r from-blue-500/30 via-cyan-500/20 to-blue-500/30" />
-            <div className="relative rounded-2xl bg-[#0D1424] border border-white/[0.07] p-5 shadow-2xl">
-              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-white/[0.06]">
-                <div className="w-3 h-3 rounded-full bg-red-500/60" />
-                <div className="w-3 h-3 rounded-full bg-amber-400/60" />
-                <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
-                <span className="ml-auto text-[11px] text-slate-500 font-mono tracking-wide">Balóchi Látini AI</span>
+          <div className="rounded-2xl bg-white border border-gray-200 shadow-lg p-6">
+            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
+              <div className="w-3 h-3 rounded-full bg-red-400" />
+              <div className="w-3 h-3 rounded-full bg-amber-400" />
+              <div className="w-3 h-3 rounded-full bg-emerald-400" />
+              <span className="ml-auto text-xs text-gray-500 font-mono">Balóchi Látini AI</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-gray-50 p-4">
+                <p className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">🇬🇧 English</p>
+                <p className="text-gray-800">"How are you?"</p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] p-4">
-                  <p className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2.5">🇬🇧 English</p>
-                  <p className="text-slate-200 text-sm leading-relaxed">"How are you?"</p>
-                </div>
-                <div className="rounded-xl bg-blue-600/10 border border-blue-500/20 p-4">
-                  <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-2.5">
-                    <span className="font-bold text-cyan-300">Balóchi Látini</span>
-                  </p>
-                  <p className="text-slate-100 text-sm leading-relaxed font-medium">taw chón ay?</p>
-                </div>
+              <div className="rounded-xl bg-blue-50 p-4">
+                <p className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Balóchi Látini</p>
+                <p className="text-gray-900 font-medium">taw chón ay?</p>
               </div>
-              <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-500">
-                <svg className="w-3 h-3 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 8 8">
-                  <circle cx="4" cy="4" r="3" />
-                </svg>
-                Neural translation · Trained on 21K+ pairs · High confidence
-              </div>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
+              <svg className="w-3 h-3 text-emerald-500" fill="currentColor" viewBox="0 0 8 8">
+                <circle cx="4" cy="4" r="3" />
+              </svg>
+              Neural translation · Trained on 21K+ pairs · High confidence
             </div>
           </div>
         </motion.div>
       </section>
 
-      {/* ── Stats bar ── */}
-      <section className="px-6 md:px-14 py-10 border-y border-white/[0.06] bg-white/[0.018]">
-        <div className="max-w-3xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+      {/* Stats bar */}
+      <section className="px-6 md:px-14 py-12 border-y border-gray-100">
+        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
           {stats.map((s, i) => (
             <motion.div
               key={s.label}
@@ -238,20 +205,17 @@ const LandingPage: React.FC = () => {
             >
               {s.link ? (
                 <a href={s.link} className="group block">
-                  <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent
-                                group-hover:from-cyan-400 group-hover:to-blue-400 transition-all duration-300">
+                  <p className="text-3xl md:text-4xl font-bold text-blue-600 group-hover:text-blue-700 transition-colors">
                     {s.value}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1.5 font-medium group-hover:text-slate-400 transition-colors underline underline-offset-2 decoration-slate-700">
+                  <p className="text-xs text-gray-500 mt-1 group-hover:text-gray-700 underline decoration-gray-300">
                     {s.label}
                   </p>
                 </a>
               ) : (
                 <>
-                  <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                    {s.value}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1.5 font-medium">{s.label}</p>
+                  <p className="text-3xl md:text-4xl font-bold text-gray-900">{s.value}</p>
+                  <p className="text-xs text-gray-500 mt-1">{s.label}</p>
                 </>
               )}
             </motion.div>
@@ -259,159 +223,73 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ── Features ── */}
-      <section className="px-6 md:px-14 py-16 md:py-28 max-w-5xl mx-auto">
+      {/* Features */}
+      <section className="px-6 md:px-14 py-16 md:py-24 max-w-5xl mx-auto">
         <motion.div
           variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
-          <span className="text-[11px] font-bold text-blue-400 uppercase tracking-[0.2em]">Features</span>
-          <h2 className="text-3xl md:text-4xl font-bold mt-3 text-white">Built for accuracy and speed</h2>
-          <p className="text-slate-400 mt-3 text-sm max-w-md mx-auto leading-relaxed">
+          <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Features</span>
+          <h2 className="text-3xl md:text-4xl font-bold mt-3 text-gray-900">Built for accuracy and speed</h2>
+          <p className="text-gray-600 mt-3 max-w-md mx-auto">
             Every detail is crafted to make cross-language communication fast, reliable, and accessible.
           </p>
         </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
               variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i * 0.12}
-              className="group rounded-2xl border border-white/[0.07] bg-white/[0.03]
-                         hover:bg-white/[0.06] hover:border-blue-500/25
-                         p-6 transition-all duration-300 cursor-default"
+              className="group rounded-xl bg-white border border-gray-100 hover:border-gray-200 hover:shadow-md p-6 transition-all duration-300"
             >
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600/25 to-cyan-500/15
-                              border border-blue-500/20 flex items-center justify-center text-blue-400 mb-4
-                              group-hover:scale-105 transition-transform duration-300">
+              <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 mb-4">
                 {f.icon}
               </div>
-              <h3 className="text-[15px] font-semibold text-white mb-1.5">{f.title}</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">{f.desc}</p>
+              <h3 className="font-semibold text-gray-900 mb-1">{f.title}</h3>
+              <p className="text-gray-600 text-sm leading-relaxed">{f.desc}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
-      {/* ── How it works ── */}
-      <section id="how-it-works" className="px-6 md:px-14 py-16 md:py-28 bg-white/[0.018] border-y border-white/[0.06]">
+      {/* How it works */}
+      <section id="how-it-works" className="px-6 md:px-14 py-16 md:py-24 bg-gray-50">
         <div className="max-w-3xl mx-auto">
           <motion.div
             variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
-            <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-[0.2em]">How it works</span>
-            <h2 className="text-3xl md:text-4xl font-bold mt-3 text-white">Three steps to clarity</h2>
-            <p className="text-slate-400 mt-3 text-sm max-w-md mx-auto leading-relaxed">
-              Our model was trained on 21,000+ curated English–Balochi sentence pairs and improves continuously
-              through community feedback.
+            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">How it works</span>
+            <h2 className="text-3xl md:text-4xl font-bold mt-3 text-gray-900">Three steps to clarity</h2>
+            <p className="text-gray-600 mt-3 max-w-md mx-auto">
+              Our model was trained on 21,000+ curated English–Balochi sentence pairs and improves continuously.
             </p>
           </motion.div>
-          <div className="space-y-6">
+          <div className="space-y-4">
             {steps.map((s, i) => (
               <motion.div
                 key={s.num}
                 variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i * 0.2}
-                className="flex items-start gap-5 p-6 rounded-2xl border border-white/[0.06]
-                           bg-white/[0.02] hover:bg-white/[0.04] transition-colors duration-200"
+                className="flex items-start gap-5 p-6 rounded-xl bg-white border border-gray-100 hover:shadow-md transition-shadow"
               >
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600/20 to-cyan-500/10
-                                border border-blue-500/20 flex items-center justify-center">
-                  <span className="text-sm font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                    {s.num}
-                  </span>
+                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <span className="text-sm font-bold text-blue-600">{s.num}</span>
                 </div>
-                <div className="pt-0.5">
-                  <h3 className="text-[15px] font-semibold text-white mb-1">{s.title}</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed">{s.desc}</p>
+                <div>
+                  <h3 className="font-semibold text-gray-900 mb-1">{s.title}</h3>
+                  <p className="text-gray-600 text-sm">{s.desc}</p>
                 </div>
               </motion.div>
             ))}
           </div>
-
-          {/* CTA inside how-it-works */}
-          <motion.div
-            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0.6}
-            className="mt-10 text-center"
-          >
-            <Link
-              to="/dashboard"
-              className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full
-                         bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-[15px]
-                         shadow-2xl shadow-blue-900/50 hover:shadow-blue-700/60
-                         transition-all duration-300 hover:scale-[1.03]"
-            >
-              Start Translating Now
-              <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </Link>
-          </motion.div>
         </div>
       </section>
 
-      {/* ── Experimental disclaimer section ── */}
-      <section className="px-6 md:px-14 py-16 max-w-3xl mx-auto">
-        <motion.div
-          variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-8 text-center"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30
-                          flex items-center justify-center mx-auto mb-4">
-            <svg className="w-6 h-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <h3 className="text-lg font-bold text-amber-300 mb-3">Experimental Model — Public Preview</h3>
-          <p className="text-slate-400 text-sm leading-relaxed max-w-lg mx-auto">
-            This is an experimental AI model for Balochi (Latin script) translation. It is still learning
-            and may make mistakes. Please use the <strong className="text-slate-300">Thumbs Up / Thumbs Down</strong> and{' '}
-            <strong className="text-slate-300">Report Mistake</strong> buttons to provide corrections —
-            every piece of feedback directly improves the next model version.
-          </p>
-        </motion.div>
-      </section>
-
-      {/* ── CTA ── */}
-      <section className="relative px-6 md:px-14 py-20 md:py-36 text-center overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px]
-                          bg-blue-700/16 rounded-full blur-[120px]" />
-        </div>
-        <motion.div
-          variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="relative max-w-xl mx-auto"
-        >
-          <span className="inline-block px-4 py-1.5 rounded-full border border-blue-500/25 bg-blue-500/10
-                           text-blue-300 text-[12px] font-semibold uppercase tracking-widest mb-6">
-            Get started free
-          </span>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 leading-tight tracking-tight">
-            Ready to start translating?
-          </h2>
-          <p className="text-slate-400 text-base mb-10 leading-relaxed">
-            Free, fast, and open — join the effort to bring Balochi into the digital era.
-          </p>
-          <Link
-            to="/dashboard"
-            className="group inline-flex items-center gap-3 px-10 py-4 rounded-full
-                       bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-base
-                       shadow-2xl shadow-blue-900/50 hover:shadow-blue-700/60
-                       hover:scale-[1.04] transition-all duration-300"
-          >
-            Start Translating
-            <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </Link>
-        </motion.div>
-      </section>
-
-      {/* ── Footer ── */}
-      <footer className="border-t border-white/[0.06] px-6 md:px-14 py-8
-                         flex flex-col md:flex-row items-center justify-between gap-4 text-slate-500 text-[13px]">
-        <Logo size="sm" wordmarkLight />
+      {/* Footer */}
+      <footer className="px-6 md:px-14 py-8 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-gray-500 text-xs">
+        <Logo size="sm" wordmarkLight={false} />
         <p>&copy; {new Date().getFullYear()} Balóchi-Látini AI Translation. All rights reserved.</p>
-        <p className="text-slate-600">Preserving Balochi through technology.</p>
+        <p>Preserving Balochi through technology.</p>
       </footer>
     </div>
   );
