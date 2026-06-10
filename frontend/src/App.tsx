@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/LandingPage';
 import ChatPage from './components/ChatPage';
 import Login from './components/Login';
@@ -9,15 +9,30 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Chat Routes - Auth Disabled */}
+        {/* Chat Route */}
         <Route path="/chat" element={<ChatPage />} />
 
-        {/* Legacy /dashboard redirect */}
+        {/* Protected Route Example */}
+        {/*
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute>
+              <ChatPage />
+            </ProtectedRoute>
+          }
+        />
+        */}
+
+        {/* Legacy Redirect */}
         <Route path="/dashboard" element={<Navigate to="/chat" replace />} />
+
+        {/* Catch All */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
