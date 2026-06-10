@@ -1,5 +1,5 @@
 # Use a lightweight Python base image
-FROM python:3.12-slim-bookworm
+FROM python:3.10-slim-bookworm
 
 # Environment variables
 ENV PYTHONUNBUFFERED=1
