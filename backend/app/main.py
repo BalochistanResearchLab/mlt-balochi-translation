@@ -61,7 +61,7 @@ app = FastAPI(
     title="Balóchi-Látini AI Translation API",
     description=(
         "AI-powered bidirectional translation between English and Balochi "
-        "(Latin script) powered by a fine-tuned MarianMT model on Hugging Face."
+        "(Latin script) powered by a MarianMT model on Hugging Face."
     ),
     version="2.0.0",
     lifespan=lifespan,
@@ -125,12 +125,13 @@ async def root():
 
 @app.get("/status", tags=["Health"])
 async def status_check():
-    ready = (
-        translator_service._model is not None
-        and translator_service._tokenizer is not None
-        and translator_service._load_error is None
+    ready = all(
+        direction in translator_service._models
+        and direction in translator_service._tokenizers
+        for direction in ["en", "bal"]
     )
-    return {"ready": ready, "error": translator_service._load_error}
+    errors = translator_service._load_errors
+    return {"ready": ready, "errors": errors}
 
 
 # Translation schemas

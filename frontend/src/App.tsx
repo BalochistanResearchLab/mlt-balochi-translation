@@ -1,9 +1,11 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/LandingPage';
 import ChatPage from './components/ChatPage';
+import PrivacyPolicy from './components/PrivacyPolicy';
+import TermsOfService from './components/TermsOfService';
+import Feedback from './components/Feedback';
 import Login from './components/Login';
 import Signup from './components/Signup';
-import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -14,8 +16,11 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Chat Route */}
+        {/* Main Routes */}
         <Route path="/chat" element={<ChatPage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/feedback" element={<Feedback />} />
 
         {/* Protected Route Example */}
         {/*
@@ -29,8 +34,6 @@ function App() {
         />
         */}
 
-        {/* Legacy Redirect */}
-        <Route path="/dashboard" element={<Navigate to="/chat" replace />} />
 
         {/* Catch All */}
         <Route path="*" element={<Navigate to="/" replace />} />

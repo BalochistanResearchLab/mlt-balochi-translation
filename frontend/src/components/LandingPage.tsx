@@ -20,7 +20,7 @@ const features = [
       </svg>
     ),
     title: 'Lightning Fast',
-    desc: 'Real-time neural translation powered by a fine-tuned MarianMT model - results in seconds.',
+    desc: 'Real-time neural translation powered by a MarianMT model - results in seconds.',
   },
   {
     icon: (
@@ -28,8 +28,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
       </svg>
     ),
-    title: 'Bidirectional',
-    desc: 'Translates English → Balochi and Balochi → English with automatic language detection.',
+    title: 'Unidirectional',
+    desc: 'Translates English → Balochi and Balochi → English with swappable models.',
   },
   {
     icon: (
@@ -55,12 +55,12 @@ const steps = [
   {
     num: '01',
     title: 'Type your text',
-    desc: "Enter English or Balochi (Latin) text in the input box — the AI auto-detects which language you're typing.",
+    desc: "Enter English or Balochi (Latini) text in the input box — then swap the languages to translate.",
   },
   {
     num: '02',
     title: 'Get instant translation',
-    desc: 'Our fine-tuned MarianMT neural model — trained on 21,000+ sentence pairs — translates with high accuracy.',
+    desc: 'Our MarianMT neural model — trained on 21,000+ sentence pairs — translates with high accuracy. Then swap the languages to translate back.',
   },
   {
     num: '03',
@@ -77,7 +77,7 @@ const stats = [
 ];
 
 const LandingPage: React.FC = () => {
-  const isAuthenticated = !!localStorage.getItem('token');
+  // const isAuthenticated = !!localStorage.getItem('token');
   // With auth disabled, we always direct to chat
 
   return (
@@ -98,13 +98,11 @@ const LandingPage: React.FC = () => {
 
       {/* Hero - Removed heavy background shades */}
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-32 md:pt-40 pb-20">
-
         <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700 text-[13px] font-medium mb-8">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            Public Preview · Experimental AI Model
-          </span>
-        </motion.div>
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-white text-[13px] font-bold mb-8 shadow-lg shadow-blue-200/50">
+             Version 1.2 basic · Balóchi ↔ English v1.0 Now Available
+        </span>
+     </motion.div>
 
         <motion.h1
           variants={fadeUp} initial="hidden" animate="visible" custom={1}
@@ -121,7 +119,7 @@ const LandingPage: React.FC = () => {
           variants={fadeUp} initial="hidden" animate="visible" custom={2}
           className="text-base md:text-lg text-gray-600 max-w-2xl mb-10 leading-relaxed"
         >
-          Balóchi-Látini AI Translation uses a fine-tuned neural model trained on 21,000+ sentence pairs
+          Balóchi-Látini AI Translation uses a neural model trained on 21k+ sentence pairs
           to deliver fast, accurate English ↔ Balochi results - helping preserve a language for the digital age.
         </motion.p>
 
@@ -163,8 +161,8 @@ const LandingPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl bg-gray-50 p-4">
-                <p className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">🇬🇧 English</p>
-                <p className="text-gray-800">"How are you?"</p>
+                <p className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">English</p>
+                <p className="text-gray-800">How are you?</p>
               </div>
               <div className="rounded-xl bg-blue-50 p-4">
                 <p className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Balóchi Látini</p>
@@ -273,10 +271,19 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="px-6 md:px-14 py-8 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-gray-500 text-xs">
-        <Logo size="sm" wordmarkLight={false} />
+      <footer className="px-6 md:px-14 py-8 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-gray-500 text-xs bg-gray-50/50">
+        <div className="flex items-center gap-4">
+          <Logo size="sm" wordmarkLight={false} />
+          <div className="flex items-center gap-1.5 px-2 py-0.2 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-wider border border-blue-200">
+            v1.2 basic
+          </div>
+        </div>
+        <div className="flex items-center gap-6">
+          <Link to="/privacy" className="hover:text-blue-600 transition-colors">Privacy Policy</Link>
+          <Link to="/terms" className="hover:text-blue-600 transition-colors">Terms of Service</Link>
+          <Link to="/feedback" className="hover:text-blue-600 transition-colors">Feedback</Link>
+        </div>
         <p>&copy; {new Date().getFullYear()} Balóchi-Látini AI Translation. All rights reserved.</p>
-        <p>Preserving Balochi through technology.</p>
       </footer>
     </div>
   );

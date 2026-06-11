@@ -1,9 +1,9 @@
 # Balochi Translator AI
 
-A full-stack web application designed to bridge the language gap by providing intelligent translation between English and Balochi. The platform features a fine-tuned neural machine translation (NMT) model and a community-driven feedback loop for continuous improvement.
+A full-stack web application designed to bridge the language gap by providing intelligent translation between English and Balochi. The platform features a neural machine translation (NMT) model and a community-driven feedback loop for continuous improvement.
 
 ## 🚀 Features
-- **Neural Machine Translation:** Powered by a fine-tuned MarianMT model for high-quality language conversion.
+- **Neural Machine Translation:** Powered by a MarianMT model for high-quality language conversion.
 - **Intelligent Routing:** Automatically detects input language and routes to the appropriate translation engine.
 - **Community Feedback Loop:** Built-in reporting system allowing users to suggest improvements, helping the model evolve over time.
 - **Modern Architecture:** A clean separation of concerns using a Django REST Framework backend and a responsive Next.js frontend.
