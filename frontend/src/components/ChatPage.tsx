@@ -62,10 +62,18 @@ const EXAMPLE_CHIPS = {
   en:  ['Drót o drahbát!', 'Wasshatkay!', 'Mennatwár.', 'Maná madat kan!'],
 };
 
+// OCR Icon
+const ImageIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+  </svg>
+);
+
 const ChatPage: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
+  const [isOcrLoading, setIsOcrLoading] = useState(false); // New state for OCR loading
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [thumbsUpId, setThumbsUpId] = useState<number | null>(null);
@@ -81,6 +89,7 @@ const ChatPage: React.FC = () => {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null); // New ref for file input
 
   const charCount = inputText.length;
   const charPct = Math.min((charCount / MAX_CHARS) * 100, 100);
@@ -112,7 +121,7 @@ const ChatPage: React.FC = () => {
   }, [inputText]);
 
   const handleTranslate = async () => {
-    if (!inputText.trim() || isTranslating || charOverLimit) return;
+    if (!inputText.trim() || isTranslating || charOverLimit || isOcrLoading) return; // Disable if OCR is loading
     const text = inputText.trim();
     setInputText('');
     if (textareaRef.current) textareaRef.current.style.height = 'auto';
@@ -204,7 +213,75 @@ const ChatPage: React.FC = () => {
     setIsFeedbackModalOpen(true);
   };
 
-  const isSendDisabled = isTranslating || !inputText.trim() || charOverLimit;
+  // New OCR functions
+  const handleImageUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsOcrLoading(true);
+    setError(''); // Clear previous errors
+
+    const ocrUserMessage: Message = {
+      id: Date.now(),
+      conversation_id: 0,
+      role: 'user',
+      text: 'Image uploaded for OCR...',
+      direction: null, // No specific direction for image upload
+      created_at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, ocrUserMessage]);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await apiClient.post('/ocr', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.data.status === 'success') {
+        const recognizedText = response.data.text;
+        const ocrAssistantMessage: Message = {
+          id: Date.now() + 1,
+          conversation_id: 0,
+          role: 'assistant',
+          text: `OCR Result: ${recognizedText}`,
+          direction: null, // No specific direction for OCR result
+          created_at: new Date().toISOString(),
+        };
+        setMessages((prev) => [...prev, ocrAssistantMessage]);
+        setInputText(recognizedText); // Populate input field with OCR result
+      } else {
+        throw new Error(response.data.message || 'OCR failed');
+      }
+    } catch (error: any) {
+      console.error('Error during OCR:', error);
+      setError(`OCR failed: ${error.response?.data?.message || error.message || String(error)}`);
+      // Add an error message to chat if OCR fails
+      const ocrErrorMessage: Message = {
+        id: Date.now() + 1,
+        conversation_id: 0,
+        role: 'assistant',
+        text: `OCR failed: ${error.response?.data?.message || error.message || String(error)}`,
+        direction: null,
+        created_at: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, ocrErrorMessage]);
+    } finally {
+      setIsOcrLoading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''; // Clear the input to allow re-uploading the same file
+      }
+    }
+  };
+
+  const isSendDisabled = isTranslating || !inputText.trim() || charOverLimit || isOcrLoading; // Disable if OCR is loading
 
   const messagePairs: { userMsg: Message; assistantMsg: Message | null }[] = [];
   for (let i = 0; i < messages.length; i++) {
@@ -224,7 +301,27 @@ const ChatPage: React.FC = () => {
         {/* ── Header ── */}
         <header className="h-14 bg-[#f9f9f8] sticky top-0 z-20 flex items-center px-4 md:px-6 border-b border-gray-200/60">
             <Logo size="md" />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2"> {/* Added flex and gap for spacing */}
+            {/* Bal-Latini OCR Button */}
+            <button
+              onClick={handleImageUploadClick}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 bg-white
+                         hover:bg-gray-50 transition-colors text-[13px] font-medium text-gray-700 shadow-sm"
+              aria-label="Bal-Latini OCR"
+              disabled={isOcrLoading || isTranslating}
+            >
+              <ImageIcon />
+              <span>Bal-Latini OCR</span>
+            </button>
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept="image/*"
+              onChange={handleFileChange}
+              style={{ display: 'none' }}
+            />
+
+            {/* Language Direction Switcher */}
             <button
               onClick={() => setDirection(direction === 'bal' ? 'en' : 'bal')}
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 bg-white
@@ -332,7 +429,7 @@ const ChatPage: React.FC = () => {
                           <p className="text-[14px] leading-relaxed whitespace-pre-wrap">{userMsg.text}</p>
                         </div>
                         <p className="text-[10px] text-gray-400 mt-1 text-right pr-1">
-                          {userMsg.direction === 'bal' ? 'English' : 'Balochi'}
+                          {userMsg.direction === 'bal' ? 'English' : userMsg.direction === 'en' ? 'Balochi' : 'OCR Input'}
                         </p>
                       </div>
                     </div>
@@ -487,47 +584,47 @@ const ChatPage: React.FC = () => {
                   className="w-full resize-none bg-transparent text-[15px] text-gray-800 placeholder-gray-400
                              px-4 pt-3.5 pb-1.5 focus:outline-none leading-relaxed text-left placeholder:text-left"
                   style={{ minHeight: '52px', maxHeight: '180px' }}
+                  disabled={isOcrLoading} // Disable textarea during OCR
                 />
-                <div className="flex items-center justify-start px-3 pb-2.5 gap-2">
-                  <div className="flex items-center gap-1.5 order-2">
-                    {inputText && (
-                      <button
-                        onClick={() => setInputText('')}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                        aria-label="Clear"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    )}
+                <div className="flex items-center justify-end px-3 pb-2.5 gap-2"> {/* Changed justify-start to justify-end */}
+                  {inputText && (
                     <button
-                      onClick={handleTranslate}
-                      disabled={isSendDisabled}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white
+                      onClick={() => setInputText('')}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                      aria-label="Clear"
+                      disabled={isOcrLoading || isTranslating} // Disable if OCR or translation is loading
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                  <button
+                    onClick={handleTranslate}
+                    disabled={isSendDisabled}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white
                                  text-[13px] font-semibold hover:bg-blue-500 active:scale-95
                                  transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
-                    >
-                      {isTranslating ? (
-                        <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                        </svg>
-                      ) : (
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                      )}
-                      <span className="hidden sm:inline">
-                        {isTranslating ? 'Translating…' : 'Translate'}
-                      </span>
-                    </button>
-                  </div>
-                  <span className={`text-[11px] tabular-nums font-medium transition-colors order-1
-                    ${charOverLimit ? 'text-red-500' : charPct > 80 ? 'text-amber-500' : 'text-gray-400'}`}>
-                    {charCount > 0 ? `${charCount} / ${MAX_CHARS}` : ''}
-                  </span>
+                  >
+                    {(isTranslating || isOcrLoading) ? ( // Show loading spinner for both
+                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                      </svg>
+                    ) : (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    )}
+                    <span className="hidden sm:inline">
+                      {(isTranslating || isOcrLoading) ? 'Processing…' : 'Translate'}
+                    </span>
+                  </button>
                 </div>
+                <span className={`absolute bottom-2.5 left-3 text-[11px] tabular-nums font-medium transition-colors
+                  ${charOverLimit ? 'text-red-500' : charPct > 80 ? 'text-amber-500' : 'text-gray-400'}`}>
+                  {charCount > 0 ? `${charCount} / ${MAX_CHARS}` : ''}
+                </span>
               </div>
 
               {/* Errors */}

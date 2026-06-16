@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Logo from './Logo';
@@ -80,6 +80,26 @@ const LandingPage: React.FC = () => {
   // const isAuthenticated = !!localStorage.getItem('token');
   // With auth disabled, we always direct to chat
 
+  useEffect(() => {
+    document.title = "Balochi AI Translator - Balochi to English & English to Balochi AI Translation";
+
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (!metaDescription) {
+      metaDescription = document.createElement('meta');
+      metaDescription.setAttribute('name', 'description');
+      document.head.appendChild(metaDescription);
+    }
+    metaDescription.setAttribute('content', 'Experience the best Balochi AI Translator for accurate Balochi to English and English to Balochi translation. Bridge the language gap with our intelligent AI-powered Balochi language tool.');
+
+    let metaKeywords = document.querySelector('meta[name="keywords"]');
+    if (!metaKeywords) {
+      metaKeywords = document.createElement('meta');
+      metaKeywords.setAttribute('name', 'keywords');
+      document.head.appendChild(metaKeywords);
+    }
+    metaKeywords.setAttribute('content', 'Balochi AI, Balochi Translator, Balochi to English, English to Balochi, Balochi language AI, Balochi translation, AI translation, Balochi Latini');
+  }, []);
+
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans overflow-x-hidden selection:bg-blue-500/30">
 
@@ -100,7 +120,7 @@ const LandingPage: React.FC = () => {
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-32 md:pt-40 pb-20">
         <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-white text-[13px] font-bold mb-8 shadow-lg shadow-blue-200/50">
-             Version 1.2 basic · Balóchi ↔ English v1.0 Now Available
+             Version 1.2 basic · Balochi → English is now available
         </span>
      </motion.div>
 
