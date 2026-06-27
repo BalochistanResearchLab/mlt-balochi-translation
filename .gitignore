@@ -25,3 +25,4 @@ frontend/.env
 # Build/Lock files
 uv.lock
 package-lock.json
+backend/sql_app.db
