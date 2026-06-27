@@ -12,13 +12,13 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 # Import your models
 from app.models.models import Base
-from app.core.config import get_settings  # Import your settings
+from app.core.config import settings
 
 # this is the Alembic Config object
 config = context.config
 
 # Override sqlalchemy.url from environment variable if available
-settings = get_settings()
+# settings = get_settings() # Removed this line
 if settings.DATABASE_URL:
     config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 

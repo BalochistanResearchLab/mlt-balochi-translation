@@ -25,10 +25,12 @@ class User(Base):
     email = Column(String(100), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
-    is_admin = Column(Boolean, default=False, nullable=False)
+    role = Column(String(50), default="user", nullable=False) # e.g., "user", "validator", "admin"
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     conversations = relationship("Conversation", back_populates="user", cascade="all, delete-orphan")
+    # Add a back_populates for DatasetEntry to allow User.validated_entries access
+    validated_entries = relationship("DatasetEntry", back_populates="validator")
 
 
 class Feedback(Base):
@@ -91,3 +93,22 @@ class Message(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     conversation = relationship("Conversation", back_populates="messages")
+
+
+class DatasetEntry(Base):
+    """
+    Represents a single entry in the dataset for validation.
+    """
+    __tablename__ = "dataset_entries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    original_english = Column(Text, nullable=False)
+    original_balochi_latini = Column(Text, nullable=False)
+    corrected_english = Column(Text, nullable=True)
+    corrected_balochi_latini = Column(Text, nullable=True)
+    is_validated = Column(Boolean, default=False, nullable=False)
+    validator_id = Column(Integer, ForeignKey("users.id"), nullable=True) # New field to track validator
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    validator = relationship("User", back_populates="validated_entries") # Relationship to User model

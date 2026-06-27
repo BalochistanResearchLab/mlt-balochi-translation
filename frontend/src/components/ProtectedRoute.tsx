@@ -1,61 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-
+import React, { ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 interface ProtectedRouteProps {
-    children: React.ReactNode;
+  children: ReactNode;
+  allowedRoles?: string[]; // Optional: specify roles that can access this route
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-    const [isVerifying, setIsVerifying] = useState(true);
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const location = useLocation();
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
+  const { isAuthenticated, user, loading } = useAuth();
 
-    useEffect(() => {
-        const verifyToken = async () => {
-            const token = localStorage.getItem('token');
+  if (loading) {
+    // Optionally render a loading spinner or message while auth state is being determined
+    return <div className="flex justify-center items-center h-screen text-lg">Loading authentication...</div>;
+  }
 
-            if (!token) {
-                setIsAuthenticated(false);
-                setIsVerifying(false);
-                return;
-            }
+  if (!isAuthenticated) {
+    // Not authenticated, redirect to login page
+    return <Navigate to="/login" replace />;
+  }
 
-            // Optional: Verify token with backend
-            try {
-                // You can add a token verification endpoint if needed
-                // const response = await apiClient.get('/auth/verify');
-                // setIsAuthenticated(response.data.valid);
-                setIsAuthenticated(true);
-            } catch (error) {
-                setIsAuthenticated(false);
-                localStorage.removeItem('token'); // Clear invalid token
-            } finally {
-                setIsVerifying(false);
-            }
-        };
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    // Authenticated but not authorized, redirect to a forbidden page or home
+    return <Navigate to="/" replace />; // Or a specific /forbidden page
+  }
 
-        verifyToken();
-    }, []);
-
-    if (isVerifying) {
-        return (
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 
-                            flex items-center justify-center">
-                <div className="text-center">
-                    <div className="w-12 h-12 rounded-full border-4 border-blue-200 border-t-blue-600 
-                                    animate-spin mx-auto mb-4" />
-                    <p className="text-gray-600 text-sm">Verifying authentication...</p>
-                </div>
-            </div>
-        );
-    }
-
-    if (!isAuthenticated) {
-        return <Navigate to="/login" state={{ from: location }} replace />;
-    }
-
-    return <>{children}</>;
+  return <>{children}</>;
 };
 
 export default ProtectedRoute;

@@ -2,9 +2,8 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api', // Proxied through Vite to FastAPI backend
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  // Removed default 'Content-Type': 'application/json'
+  // Axios will now automatically set Content-Type based on the request data
 });
 
 // Request interceptor

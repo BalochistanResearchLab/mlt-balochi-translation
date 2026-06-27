@@ -11,23 +11,21 @@ Environment variables / secrets (set in Replit Secrets):
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status, Depends, UploadFile, File
+from fastapi import FastAPI, Request, status, Depends
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
-from PIL import Image
-import io
 
 from app.api.endpoints import feedback as feedback_router
 from app.api.endpoints import auth as auth_router
 from app.api.endpoints import conversations as conversations_router
+from app.api.endpoints import datasets as datasets_router # Import the new datasets router
 from app.core.database import engine
 from app.models.models import Base
 from services.translator import translator_service # type: ignore
-from services.ocr import ocr_service # type: ignore
 
 
 # Configure basic logging
@@ -66,7 +64,7 @@ app = FastAPI(
         "AI-powered bidirectional translation between English and Balochi "
         "(Latin script) powered by a MarianMT model on Hugging Face."
     ),
-    version="2.0.0",
+    version="2.1.0",
     lifespan=lifespan,
 )
 
@@ -114,9 +112,9 @@ async def generic_error_handler(request: Request, exc: Exception):
 
 
 # Include routers
-# Authentication and Persistent Conversations are disabled for now
-# app.include_router(auth_router.router)
+app.include_router(auth_router.router)
 app.include_router(feedback_router.router)
+app.include_router(datasets_router.router) # Include the new datasets router
 # app.include_router(conversations_router.router)
 
 
@@ -133,13 +131,10 @@ async def status_check():
         and direction in translator_service._tokenizers
         for direction in ["en", "bal"]
     )
-    ocr_ready = ocr_service._model is not None and ocr_service._processor is not None
 
     return {
         "translator_ready": translator_ready,
         "translator_errors": translator_service._load_errors,
-        "ocr_ready": ocr_ready,
-        "ocr_errors": ocr_service._load_error,
     }
 
 
@@ -175,39 +170,4 @@ async def translate_text(request: TranslationRequest):
         return JSONResponse(
             status_code=status.HTTP_502_BAD_GATEWAY,
             content={"status": "error", "message": str(exc)},
-        )
-
-# OCR schemas
-class OCRResponse(BaseModel):
-    status: str
-    text: str | None = None
-    message: str | None = None
-
-# OCR endpoint
-@app.post("/ocr", response_model=OCRResponse, tags=["OCR"])
-async def ocr_image(file: UploadFile = File(...)):
-    """
-    Performs OCR on an uploaded image.
-    """
-    try:
-        image_data = await file.read()
-        image = Image.open(io.BytesIO(image_data)).convert("RGB")
-        
-        recognized_text = ocr_service.recognize_text(image)
-        return {"status": "success", "text": recognized_text}
-    except ValueError as exc:
-        return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            content={"status": "error", "message": str(exc)},
-        )
-    except (EnvironmentError, RuntimeError) as exc:
-        return JSONResponse(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            content={"status": "error", "message": str(exc)},
-        )
-    except Exception as exc:
-        logger.exception(f"Error during OCR processing: {exc}")
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content={"status": "error", "message": "Failed to process image for OCR."},
         )

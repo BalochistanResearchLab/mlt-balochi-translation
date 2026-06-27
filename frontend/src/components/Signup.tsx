@@ -4,10 +4,14 @@ import apiClient from '../api/axios';
 import Logo from './Logo';
 
 const Signup: React.FC = () => {
-    const [formData, setFormData] = useState({ username: '', email: '', password: '' });
+    const [formData, setFormData] = useState({ username: '', email: '', password: '', role: 'user' }); // Default role to 'user'
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => { // Removed HTMLSelectElement as role dropdown is removed
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -15,7 +19,9 @@ const Signup: React.FC = () => {
         setLoading(true);
 
         try {
-            await apiClient.post('/auth/register', formData);
+            // Ensure role is explicitly set to 'user' for new registrations
+            await apiClient.post('/auth/register', { ...formData, role: 'user' });
+            alert('Registration successful! Please log in.');
             navigate('/login');
         } catch (err: any) {
             setError(err.response?.data?.detail || 'Registration failed. Try a different username/email.');
@@ -44,8 +50,9 @@ const Signup: React.FC = () => {
                             </label>
                             <input
                                 type="text"
+                                name="username"
                                 value={formData.username}
-                                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                                onChange={handleChange}
                                 className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-900 
                                            focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 
                                            transition-all"
@@ -58,8 +65,9 @@ const Signup: React.FC = () => {
                             </label>
                             <input
                                 type="email"
+                                name="email"
                                 value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                onChange={handleChange}
                                 className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-900 
                                            focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 
                                            transition-all"
@@ -72,14 +80,16 @@ const Signup: React.FC = () => {
                             </label>
                             <input
                                 type="password"
+                                name="password"
                                 value={formData.password}
-                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                onChange={handleChange}
                                 className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-900 
                                            focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 
                                            transition-all"
                                 required
                             />
                         </div>
+                        {/* Role selection removed - new users default to 'user' */}
                         <button
                             type="submit"
                             disabled={loading}

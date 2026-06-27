@@ -2,6 +2,7 @@ import React, { Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
+import { AuthProvider } from './context/AuthContext.tsx' // Import AuthProvider
 
 // Loading component
 const LoadingFallback = () => (
@@ -16,7 +17,9 @@ const LoadingFallback = () => (
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <Suspense fallback={<LoadingFallback />}>
-      <App />
+      <AuthProvider> {/* Wrap App with AuthProvider */}
+        <App />
+      </AuthProvider>
     </Suspense>
   </React.StrictMode>,
 )

@@ -6,6 +6,8 @@ class UserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     email: EmailStr
     password: str = Field(..., min_length=6, max_length=72)
+    # role can be set during creation, but usually defaults to 'user' in the backend logic
+    role: Optional[str] = "user"
     
     model_config = {"from_attributes": True}
 
@@ -22,7 +24,7 @@ class UserResponse(BaseModel):
     username: str
     email: str
     is_active: bool = True
-    is_admin: bool = False
+    role: str = "user" # Changed from is_admin
     created_at: Optional[datetime] = None
     
     model_config = {"from_attributes": True}
@@ -34,7 +36,7 @@ class UserInDB(BaseModel):
     email: str
     hashed_password: str
     is_active: bool = True
-    is_admin: bool = False
+    role: str = "user" # Changed from is_admin
     
     model_config = {"from_attributes": True}
 

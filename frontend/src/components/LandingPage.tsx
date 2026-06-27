@@ -70,7 +70,7 @@ const steps = [
 ];
 
 const stats = [
-  { value: '21K+', label: 'Translations trained on', link: '#how-it-works' },
+  { value: '150K+', label: 'Translations trained on', link: '#how-it-works' },
   { value: 'Latin', label: 'Script supported', link: null },
   { value: 'Open', label: 'Community feedback loop', link: null },
   { value: 'Free', label: 'Always free to use', link: null },
@@ -120,7 +120,7 @@ const LandingPage: React.FC = () => {
       <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-32 md:pt-40 pb-20">
         <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-white text-[13px] font-bold mb-8 shadow-lg shadow-blue-200/50">
-             Version 1.2 basic · Balochi → English is now available
+             Version 2.1 · Balochi → English is now available
         </span>
      </motion.div>
 
@@ -139,7 +139,7 @@ const LandingPage: React.FC = () => {
           variants={fadeUp} initial="hidden" animate="visible" custom={2}
           className="text-base md:text-lg text-gray-600 max-w-2xl mb-10 leading-relaxed"
         >
-          Balóchi-Látini AI Translation uses a neural model trained on 21k+ sentence pairs
+          Balóchi-Látini AI Translation uses a neural model trained on 150k+ sentence pairs
           to deliver fast, accurate English ↔ Balochi results - helping preserve a language for the digital age.
         </motion.p>
 
@@ -193,7 +193,7 @@ const LandingPage: React.FC = () => {
               <svg className="w-3 h-3 text-emerald-500" fill="currentColor" viewBox="0 0 8 8">
                 <circle cx="4" cy="4" r="3" />
               </svg>
-              Neural translation · Trained on 21K+ pairs · High confidence
+              Neural translation · Trained on 150K+ pairs · High confidence
             </div>
           </div>
         </motion.div>
