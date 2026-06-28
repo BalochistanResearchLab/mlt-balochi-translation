@@ -1,59 +1,58 @@
-````markdown
 # Balochi Translator AI
 
-An open-source AI-powered machine translation project for **English ↔ Latin Balochi** using the **OPUS-MT (MarianNMT)** architecture.
+An open-source AI-powered machine translation project for **English ↔ Latin Balochi** built using **OPUS-MT (MarianNMT)**.
 
-Our goal is simple:
-
-> **Make the Balochi language more accessible through open-source AI, datasets, and community collaboration.**
+> **Our mission is to promote and preserve the Balochi language through open-source AI, datasets, and community collaboration.**
 
 ---
 
-## 🌍 Live Demo
+## 🌐 Live Demo
 
-Try the translator online:
+Try the application here:
 
-https://balochi-itranslation.online/#/chat
+**https://balochi-itranslation.online/#/chat**
 
 ---
 
 ## ✨ Features
 
-- English → Latin Balochi translation
-- Latin Balochi → English translation
-- Powered by OPUS-MT (MarianNMT)
-- Docker Compose deployment
-- Open-source project
-- Community-driven development
+* 🌍 English → Latin Balochi translation
+* 🔄 Latin Balochi → English translation
+* 🤖 Powered by the OPUS-MT neural machine translation framework
+* 🐳 Simple deployment with Docker Compose
+* 📖 Fully open-source project
+* 🤝 Community-driven development
 
 ---
 
 ## 🧠 AI Model
 
-This project is built on top of **OPUS-MT**, an open-source neural machine translation framework developed by Helsinki-NLP.
+This project is built using **OPUS-MT**, an open-source neural machine translation framework developed by **Helsinki-NLP**.
 
-GitHub Repository:
-
-https://github.com/Helsinki-NLP/Opus-MT
+* **GitHub Repository:** https://github.com/Helsinki-NLP/Opus-MT
 
 ---
 
 ## 🚀 Installation
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
-````
+git clone https://github.com/BalochistanResearchLab/mlt-balochi-translation.git
+cd mlt-balochi-translation
+```
 
-Copy the example environment file:
+### 2. Create the environment file
+
+Copy the example configuration:
 
 ```bash
 cp .env.example .env
 ```
 
-Start the application:
+Update the values inside `.env` if necessary.
+
+### 3. Start the application
 
 ```bash
 docker compose up -d
@@ -65,7 +64,7 @@ The application will now be available locally.
 
 ## 📂 Project Structure
 
-```
+```text
 .
 ├── backend/
 ├── frontend/
@@ -77,91 +76,99 @@ The application will now be available locally.
 
 ---
 
-## 📊 Dataset
+## 📊 Open Dataset
 
-The training dataset will also be released as **open source**.
+The training datasets used for this project will also be released as **open source**.
 
-We believe that language technology improves when datasets are openly available for researchers, students, and developers.
-
-Stay tuned for the dataset release.
+Our goal is to encourage research, reproducibility, and collaboration by making high-quality Balochi language resources freely available.
 
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions from everyone.
+Contributions of all sizes are welcome.
 
-You can help by:
+You can contribute by:
 
-* Improving translations
-* Reporting issues
-* Contributing code
-* Creating tools
+* Improving translation quality
+* Fixing bugs
+* Adding new features
 * Improving documentation
-* Donating or collecting datasets
-* Correcting translation mistakes
-* Adding evaluation benchmarks
+* Reporting issues
+* Contributing datasets
+* Creating evaluation benchmarks
+* Reviewing pull requests
 
-Every contribution helps improve AI resources for the Balochi language.
+Every contribution helps strengthen the Balochi language ecosystem.
 
 ---
 
 ## 🎯 Mission
 
-This project exists to promote and preserve the **Balochi language** through open-source artificial intelligence.
+Language technology for Balochi is still limited. This project aims to change that by creating freely accessible AI tools and datasets for everyone.
 
-Our long-term vision includes:
+Our long-term goals include:
 
-* Better machine translation
-* Open datasets
-* Speech technologies
-* OCR
-* Language models
-* Educational resources
-* Research tools
+* Machine Translation
+* Large Open Datasets
+* Speech Recognition
+* Text-to-Speech
+* Optical Character Recognition (OCR)
+* Large Language Models (LLMs)
+* Educational Resources
+* NLP Research Tools
 
-By making these resources freely available, we hope to encourage research, education, and technological development for the Balochi language.
+We believe that open-source collaboration is the fastest way to accelerate innovation for underrepresented languages.
 
 ---
 
-## 🏛 Organization
+## 🏛 About
 
 This project is maintained by **BalochistanResearchLab**.
 
-BalochistanResearchLab is an open-source initiative focused on building AI and language technologies for Balochi. Our future work will include datasets, NLP research, speech technologies, and other tools that help preserve and promote the language.
+**BalochistanResearchLab** is an open-source initiative dedicated to advancing Balochi language technology through artificial intelligence, natural language processing, open datasets, and community-driven research.
+
+Our vision is to build modern AI tools that preserve, promote, and expand access to the Balochi language for future generations.
 
 ---
 
-## ❤️ Support the Project
+## ❤️ How You Can Help
 
-If you would like to support this work, you can:
+If you believe in preserving and advancing the Balochi language, you can support this project by:
 
-* ⭐ Star this repository
-* 🍴 Fork the project
-* 🐞 Report issues
-* 💻 Submit pull requests
-* 📚 Contribute datasets
-* 🌍 Share the project with others
+* ⭐ Starring the repository
+* 🍴 Forking the project
+* 💻 Contributing code
+* 📚 Donating or creating datasets
+* 🐞 Reporting bugs
+* 🌍 Sharing the project
+* 💬 Providing translation feedback
 
-Community support helps us continue developing open-source tools for the Balochi language.
+Every contribution, no matter how small, helps improve open-source language technology for Balochi.
+
+---
+
+## 🙏 Acknowledgements
+
+Special thanks to:
+
+* **Helsinki-NLP**
+* **OPUS-MT**
+* **MarianNMT**
+* All contributors, researchers, linguists, and volunteers working to advance Balochi language technology.
 
 ---
 
 ## 📄 License
 
-This project is released under the MIT License.
+This project is licensed under the **MIT License**.
 
-See the `LICENSE` file for details.
+See the `LICENSE` file for more information.
 
 ---
 
-## Acknowledgements
+## 🔗 Useful Links
 
-* Helsinki-NLP
-* OPUS-MT
-* MarianNMT
-* The open-source community
-* Everyone contributing data, code, feedback, and research to improve Balochi language technology.
-
-```
-```
+* **Live Application:** https://balochi-itranslation.online/#/chat
+* **OPUS-MT:** https://github.com/Helsinki-NLP/Opus-MT
+* **BalochistanResearchLab:** *(Organization Repository Coming Soon)*
