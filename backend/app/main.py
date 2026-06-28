@@ -22,7 +22,7 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from app.api.endpoints import feedback as feedback_router
 from app.api.endpoints import auth as auth_router
 from app.api.endpoints import conversations as conversations_router
-from app.api.endpoints import datasets as datasets_router # Import the new datasets router
+# from app.api.endpoints import datasets as datasets_router # Removed datasets router
 from app.core.database import engine
 from app.models.models import Base
 from services.translator import translator_service # type: ignore
@@ -112,10 +112,10 @@ async def generic_error_handler(request: Request, exc: Exception):
 
 
 # Include routers
-app.include_router(auth_router.router)
+# app.include_router(auth_router.router) # Commented out auth router
 app.include_router(feedback_router.router)
-app.include_router(datasets_router.router) # Include the new datasets router
 # app.include_router(conversations_router.router)
+# app.include_router(datasets_router.router) # Removed datasets router
 
 
 # Health endpoints
