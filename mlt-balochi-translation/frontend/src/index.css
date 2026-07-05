@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-urdu: 'Noto Nastaliq Urdu', serif;
+  }
+
+  body {
+    @apply font-sans antialiased text-slate-900;
+  }
+}
+
+@layer utilities {
+  .font-urdu {
+    font-family: var(--font-urdu);
+    line-height: 2.8;
+    text-rendering: optimizeLegibility;
+  }
+
+  .message-content {
+    /* Use dir="auto" on paragraphs to handle mixed scripts correctly */
+    unicode-bidi: plaintext;
+    word-break: break-word;
+  }
+
+  .text-justify-custom {
+    text-align: justify;
+    text-justify: inter-word;
+    /* Ensure last line doesn't justify awkwardly */
+    text-align-last: start;
+  }
+}
+
+/* Ensure punctuation at end of sentences is handled by the script's own direction */
+p[dir="rtl"], div[dir="rtl"] {
+  text-align: right;
+  direction: rtl;
+}
+
+p[dir="ltr"], div[dir="ltr"] {
+  text-align: left;
+  direction: ltr;
+}
+
+.whitespace-pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}

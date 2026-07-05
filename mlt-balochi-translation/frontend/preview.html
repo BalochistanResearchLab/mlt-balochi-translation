@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAIR — Balochistan AI Research</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#0a2e3f;--ink2:#134e5e;--accent:#0ea5b7;--accent2:#14b8a6;--bg:#f8fafc;--surface:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0}
+  body{font-family:'Inter','Segoe UI',Tahoma,sans-serif;background:var(--surface);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .nav{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+  .logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--ink),var(--ink2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:800;font-size:18px;color:#fff;flex-shrink:0;position:relative}
+  .logo-mark::after{content:'';position:absolute;width:6px;height:6px;background:var(--accent);border-radius:50%;top:8px;left:8px;opacity:.8}
+  .logo-text{font-size:18px;font-weight:800;color:#0f172a}
+  .logo-sub{font-size:10px;font-weight:500;color:var(--accent);letter-spacing:.5px}
+  .nav-links{display:flex;align-items:center;gap:28px}
+  .nav-links a{font-size:13px;font-weight:600;color:#475569;text-decoration:none;transition:color .2s;white-space:nowrap}
+  .nav-links a:hover,.nav-links a.active{color:var(--accent)}
+  .nav-cta{display:flex;align-items:center;gap:10px}
+  .btn-primary{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;border:none;cursor:pointer}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(14,165,183,.3)}
+  .btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9999px;border:1px solid var(--border);color:#475569;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;cursor:pointer;background:transparent}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .mobile-menu{display:none;background:none;border:none;cursor:pointer;padding:8px}
+  .mobile-menu svg{width:24px;height:24px;color:#475569}
+  /* Hero */
+  .hero{position:relative;min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 20px;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+  .hero-bg div{position:absolute;border-radius:50%;filter:blur(80px)}
+  .hero-bg .b1{width:400px;height:400px;background:rgba(14,165,183,.08);top:20%;left:10%}
+  .hero-bg .b2{width:400px;height:400px;background:rgba(20,184,166,.08);bottom:20%;right:10%}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:9999px;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;font-size:12px;font-weight:700;margin-bottom:32px}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .hero h1{font-size:clamp(36px,7vw,72px);font-weight:800;line-height:1.1;max-width:900px;margin-bottom:24px;color:#0f172a}
+  .gradient-text{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero p{font-size:clamp(15px,2vw,19px);color:#64748b;max-width:640px;margin-bottom:40px;line-height:1.7}
+  .hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:900px;margin:64px auto 0;width:100%}
+  .stat{text-align:center}
+  .stat .val{font-size:clamp(28px,4vw,42px);font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .stat .label{font-size:12px;color:#94a3b8;margin-top:4px}
+  /* Sections */
+  section{padding:80px 20px}
+  .container{max-width:1000px;margin:0 auto}
+  .section-tag{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+  .section-title{font-size:clamp(28px,4vw,40px);font-weight:800;margin-top:12px;margin-bottom:16px;color:#0f172a}
+  .section-desc{font-size:16px;color:#64748b;max-width:520px;margin:0 auto 48px;text-align:center}
+  .center{text-align:center}
+  /* Cards */
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;transition:all .3s}
+  .card:hover{border-color:#ccfbf1;box-shadow:0 8px 30px rgba(0,0,0,.06);transform:translateY(-2px)}
+  .card-icon{width:48px;height:48px;border-radius:12px;background:#f0fdfa;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+  .card-icon svg{width:24px;height:24px;color:var(--accent)}
+  .card h3{font-size:18px;font-weight:700;margin-bottom:8px;color:#0f172a}
+  .card p{font-size:14px;color:#64748b;line-height:1.6}
+  .card-link{display:inline-flex;align-items:center;gap:4px;margin-top:16px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+  .card-link:hover{gap:8px;transition:gap .2s}
+  /* About */
+  .about-section{background:#f8fafc}
+  .about-text{font-size:18px;color:#334155;line-height:1.8;max-width:720px;margin:0 auto;text-align:center}
+  .about-text strong{color:#0f172a}
+  .about-sub{font-size:15px;color:#64748b;line-height:1.7;max-width:720px;margin:24px auto 0;text-align:center}
+  /* Mission */
+  .mission-section{background:linear-gradient(135deg,#0f172a,#134e4a,#0f172a);color:#fff;position:relative;overflow:hidden}
+  .mission-section::before{content:'';position:absolute;inset:0;opacity:.1;background:radial-gradient(circle at 20% 50%,rgba(14,165,183,.3),transparent 50%),radial-gradient(circle at 80% 50%,rgba(20,184,166,.3),transparent 50%)}
+  .mission-section .container{position:relative;z-index:1}
+  .mission-section .section-title{color:#fff}
+  .mission-section .section-desc{color:#cbd5e1}
+  .mission-quote{font-size:16px;color:#22d3ee;font-weight:600;margin-top:32px}
+  .mission-sub{font-size:14px;color:#94a3b8;font-style:italic;margin-top:8px}
+  /* Roadmap */
+  .roadmap-item{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+  .roadmap-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .roadmap-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:9999px}
+  .roadmap-badge.active{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+  .roadmap-badge.planned{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+  .roadmap-item h3{font-size:17px;font-weight:700}
+  .roadmap-item ul{list-style:none}
+  .roadmap-item li{display:flex;align-items:start;gap:8px;font-size:14px;color:#64748b;margin-bottom:8px}
+  .roadmap-item li svg{width:16px;height:16px;color:var(--accent2);flex-shrink:0;margin-top:2px}
+  /* CTA */
+  .cta{text-align:center;padding:80px 20px}
+  .cta h2{font-size:clamp(28px,4vw,36px);font-weight:800;margin-bottom:16px}
+  .cta p{font-size:16px;color:#64748b;margin-bottom:32px}
+  .cta-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  /* Translation UI */
+  .trans-container{max-width:800px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+  .trans-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:#f8fafc}
+  .trans-tabs{display:flex;gap:4px}
+  .trans-tab{padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#64748b;transition:all .2s}
+  .trans-tab.active{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .trans-swap{background:none;border:1px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .trans-swap svg{width:18px;height:18px;color:#64748b}
+  .trans-body{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:200px}
+  .trans-panel{padding:20px;display:flex;flex-direction:column}
+  .trans-panel:first-child{border-right:1px solid var(--border)}
+  .trans-panel label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;margin-bottom:8px}
+  .trans-input{width:100%;flex:1;border:none;outline:none;font-size:16px;resize:none;font-family:inherit;color:#1e293b;background:transparent;min-height:120px}
+  .trans-output{width:100%;flex:1;font-size:16px;color:#1e293b;min-height:120px;line-height:1.6}
+  .trans-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--border);background:#f8fafc}
+  .trans-char{font-size:12px;color:#94a3b8}
+  .trans-quality{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#059669}
+  .trans-quality .dot{width:8px;height:8px;border-radius:50%;background:#10b981}
+  /* Footer */
+  footer{background:#0f172a;color:#fff;padding:48px 20px}
+  .footer-container{max-width:1080px;margin:0 auto}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;margin-bottom:32px}
+  .footer-logo{display:flex;align-items:center;gap:10px}
+  .footer-desc{font-size:14px;color:#94a3b8;margin-top:16px;max-width:400px;line-height:1.6}
+  .footer-col h3{font-size:13px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+  .footer-col ul{list-style:none}
+  .footer-col li{margin-bottom:8px}
+  .footer-col a{font-size:14px;color:#94a3b8;text-decoration:none;transition:color .2s}
+  .footer-col a:hover{color:var(--accent2)}
+  .footer-bottom{padding-top:32px;border-top:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .footer-bottom p{font-size:12px;color:#64748b}
+  /* Responsive */
+  @media(max-width:768px){
+    .nav-links{display:none}
+    .mobile-menu{display:flex}
+    .nav.open .nav-links{display:flex;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;padding:16px;gap:16px;border-bottom:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,.05)}
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .footer-grid{grid-template-columns:1fr}
+    .trans-body{grid-template-columns:1fr}
+    .trans-panel:first-child{border-right:none;border-bottom:1px solid var(--border)}
+  }
+  /* Animations */
+  .fade-up{opacity:0;transform:translateY(20px);transition:all .6s cubic-bezier(.22,1,.36,1)}
+  .fade-up.visible{opacity:1;transform:translateY(0)}
+  /* NLP iframe wrapper */
+  .nlp-wrapper{width:100%;height:calc(100vh - 64px)}
+  .nlp-wrapper iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <nav class="nav" id="nav">
+    <a href="#" class="logo" onclick="showPage('home');return false">
+      <div class="logo-mark">B</div>
+      <div>
+        <div class="logo-text">BAIR</div>
+        <div class="logo-sub">Balochistan AI Research</div>
+      </div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#" onclick="showPage('home');return false" id="nav-home">Home</a>
+      <a href="#" onclick="showPage('about');return false" id="nav-about">About</a>
+      <a href="#" onclick="showPage('balochiai');return false" id="nav-balochiai">BAIR AI</a>
+      <a href="#" onclick="showPage('nlp');return false" id="nav-nlp">Baloch NLP Toolkit</a>
+      <a href="#" onclick="showPage('translate');return false" id="nav-translate">Translate</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#" class="btn-primary" onclick="showPage('translate');return false">Get Started</a>
+      <button class="mobile-menu" onclick="document.getElementById('nav').classList.toggle('open')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page">
+  <section class="hero">
+    <div class="hero-bg"><div class="b1"></div><div class="b2"></div></div>
+    <div class="badge fade-up"><span class="dot"></span> BAIR · Balochistan AI Research</div>
+    <h1 class="fade-up">Empowering Balochi<br><span class="gradient-text">with Artificial Intelligence</span></h1>
+    <p class="fade-up">We build NLP tools, neural translators, and digital dictionaries to preserve and advance the Balochi language for the AI era.</p>
+    <div class="hero-btns fade-up">
+      <a href="#" class="btn-primary" onclick="showPage('nlp');return false">Explore Baloch NLP Toolkit →</a>
+      <a href="#" class="btn-ghost" onclick="showPage('translate');return false">Try AI Translation</a>
+    </div>
+    <div class="stats fade-up">
+      <div class="stat"><div class="val">16K+</div><div class="label">Dictionary entries</div></div>
+      <div class="stat"><div class="val">150K+</div><div class="label">Translation pairs</div></div>
+      <div class="stat"><div class="val">10</div><div class="label">NLP tools built</div></div>
+      <div class="stat"><div class="val">Open</div><div class="label">Source & free</div></div>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <div class="container center">
+      <div class="section-tag fade-up">About Us</div>
+      <h2 class="section-title fade-up">Who We Are</h2>
+      <p class="about-text fade-up"><strong>Balochistan AI Research (BAIR)</strong> is an open-source initiative dedicated to promoting the Balochi language and its heritage by empowering it with artificial intelligence.</p>
+      <p class="about-sub fade-up">Balochi is spoken by millions across Pakistan, Iran, Afghanistan, and the Gulf — yet it remains critically under-resourced in NLP. No major tech company builds tools for Balochi. So we do.</p>
+    </div>
+    <div class="container" style="margin-top:48px">
+      <div class="grid-3">
+        <div class="card fade-up">
+          <div class="card-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></div>
+          <h3>Preserve</h3>
+          <p>We digitize Balochi grammar, dictionaries, and literature — preserving our linguistic heritage.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h9v7l9-11h-7z"/></svg></div>
+          <h3>Empower</h3>
+          <p>We build AI tools that make Balochi usable in the digital world — translation, search, education.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <h3>Open</h3>
+          <p>All our tools, data, and research are open source. Language technology belongs to the community.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container center">
+      <div class="section-tag fade-up">Our Work</div>
+      <h2 class="section-title fade-up">What We Build for Balochi</h2>
+      <p class="section-desc fade-up">From rule-based NLP to neural machine translation — tools that make Balochi usable online.</p>
+    </div>
+    <div class="container">
+      <div class="grid-2">
+        <div class="card fade-up">
+          <div class="card-icon" style="font-size:24px">🔁</div>
+          <h3>Arabic ↔ Látini Converter</h3>
+          <p>Dictionary-first transliteration engine with 15,000+ pre-computed forms. Handles diacritics, clitics, and missing vowels.</p>
+          <a href="#" class="card-link" onclick="showPage('nlp');return false">Open Toolkit →</a>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon" style="font-size:24px">📖</div>
+          <h3>Smart Dictionary (Labzgánj)</h3>
+          <p>Search 16,252 Balochi entries with English translations, syllable breakdown, and part-of-speech tagging — all offline.</p>
+          <a href="#" class="card-link" onclick="showPage('nlp');return false">Search words →</a>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon" style="font-size:24px">🤖</div>
+          <h3>Neural Machine Translation</h3>
+          <p>MarianMT model trained on 150K+ English–Balochi sentence pairs. Real-time translation with community feedback.</p>
+          <a href="#" class="card-link" onclick="showPage('translate');return false">Start translating →</a>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon" style="font-size:24px">✓</div>
+          <h3>Spell Check & Auto-Correct</h3>
+          <p>Smart spell checker that detects broken conversions, suggests corrections, and auto-corrects full sentences.</p>
+          <a href="#" class="card-link" onclick="showPage('nlp');return false">Check spelling →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mission-section">
+    <div class="container center">
+      <div class="section-tag fade-up" style="color:#22d3ee">Our Mission</div>
+      <h2 class="section-title fade-up">Technology should serve<br><span class="gradient-text">all languages.</span></h2>
+      <p class="section-desc fade-up">Balochi is a language of poetry, history, and identity for millions of people. We refuse to let it be left behind in the AI revolution.</p>
+      <p class="mission-quote fade-up">BAIR á hamá medafá Balóchi zubán o eshi miresárá AI gón bedím kánag o bálánd kánag ent.</p>
+      <p class="mission-sub fade-up">"BAIR's sole purpose is to promote the Balochi language and its heritage by empowering it with AI."</p>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <h2 class="fade-up">Ready to explore?</h2>
+      <p class="fade-up">Try our NLP tools, use the AI translator, or learn more about our mission.</p>
+      <div class="cta-btns fade-up">
+        <a href="#" class="btn-primary" onclick="showPage('nlp');return false">Open Baloch NLP Toolkit</a>
+        <a href="#" class="btn-ghost" onclick="showPage('translate');return false">AI Translation</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="page-about" class="page" style="display:none">
+  <section style="padding-top:80px">
+    <div class="container center">
+      <div class="badge fade-up"><span class="dot"></span> About BAIR</div>
+      <h1 class="fade-up" style="font-size:clamp(32px,5vw,48px);font-weight:800;margin-bottom:24px">Why we build <span class="gradient-text">for Balochi</span></h1>
+      <p class="about-text fade-up"><strong>Balochistan AI Research (BAIR)</strong> is an open-source initiative dedicated to promoting the Balochi language and its heritage by empowering it with artificial intelligence.</p>
+    </div>
+  </section>
+  <section class="about-section">
+    <div class="container center">
+      <h2 class="section-title fade-up">Why This Matters</h2>
+      <p class="section-desc fade-up">Balochi is critically under-resourced in NLP. Here's why we can't afford to wait.</p>
+    </div>
+    <div class="container">
+      <div class="grid-2">
+        <div class="card fade-up"><div class="card-icon" style="font-size:28px">🌐</div><h3>Digital Presence</h3><p>Balochi is spoken by millions, yet has almost no digital tools. Search engines, translation apps, and keyboards ignore it. We are changing that.</p></div>
+        <div class="card fade-up"><div class="card-icon" style="font-size:28px">📜</div><h3>Preserving Heritage</h3><p>Oral traditions, poetry, and historical texts are being lost. Digitization through NLP ensures they survive for future generations.</p></div>
+        <div class="card fade-up"><div class="card-icon" style="font-size:28px">🎓</div><h3>Education Access</h3><p>Balochi students need dictionaries, spell checkers, and grammar tools in their own language — not just in English or Urdu.</p></div>
+        <div class="card fade-up"><div class="card-icon" style="font-size:28px">🤝</div><h3>Community-Driven</h3><p>Every correction, every feedback, every contribution makes the model better. AI built BY the community, FOR the community.</p></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container" style="max-width:700px">
+      <div class="center">
+        <h2 class="section-title fade-up">Our Roadmap</h2>
+        <p class="section-desc fade-up">From foundational tools to advanced AI — a clear path forward.</p>
+      </div>
+      <div class="roadmap-item fade-up">
+        <div class="roadmap-header"><span class="roadmap-badge active">● Active</span><h3>Phase 1 — Foundation</h3></div>
+        <ul>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Arabic ↔ Látini transliteration engine (15,000+ words)</li>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Digital dictionary — 16,252 entries</li>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Neural machine translation (150K+ pairs)</li>
+        </ul>
+      </div>
+      <div class="roadmap-item fade-up">
+        <div class="roadmap-header"><span class="roadmap-badge active">● Active</span><h3>Phase 2 — NLP Toolkit</h3></div>
+        <ul>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Part-of-speech tagger & morphology analyzer</li>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Lemmatizer & verb conjugator</li>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Named Entity Recognition</li>
+        </ul>
+      </div>
+      <div class="roadmap-item fade-up">
+        <div class="roadmap-header"><span class="roadmap-badge planned">○ Planned</span><h3>Phase 3 — Corpus & Data</h3></div>
+        <ul>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Build a 1M+ word balanced Balochi corpus</li>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Language identifier & BPE tokenizer</li>
+        </ul>
+      </div>
+      <div class="roadmap-item fade-up">
+        <div class="roadmap-header"><span class="roadmap-badge planned">○ Planned</span><h3>Phase 4 — Advanced AI</h3></div>
+        <ul>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Balochi BERT / language model</li>
+          <li><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Speech recognition (ASR) & TTS voice</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- TRANSLATE PAGE -->
+<div id="page-translate" class="page" style="display:none">
+  <section style="padding-top:60px;padding-bottom:60px">
+    <div class="container center">
+      <div class="badge fade-up"><span class="dot"></span> AI Translation</div>
+      <h1 class="fade-up" style="font-size:clamp(28px,5vw,42px);font-weight:800;margin-bottom:16px">Balochi ↔ English <span class="gradient-text">Neural Translation</span></h1>
+      <p class="section-desc fade-up">Powered by MarianMT trained on 150K+ sentence pairs.</p>
+    </div>
+    <div class="container" style="max-width:800px;margin-top:32px">
+      <!-- Translation UI -->
+      <div class="trans-container fade-up">
+        <div class="trans-header">
+          <div class="trans-tabs">
+            <button class="trans-tab active" id="tab-en" onclick="setDirection('en')">English → Balochi</button>
+            <button class="trans-tab" id="tab-bal" onclick="setDirection('bal')">Balochi → English</button>
+          </div>
+          <button class="trans-swap" onclick="swapDirection()" title="Swap languages">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </button>
+        </div>
+        <div class="trans-body">
+          <div class="trans-panel">
+            <label id="src-label">English</label>
+            <textarea class="trans-input" id="src-text" placeholder="Type text to translate..." oninput="onInput()" maxlength="5000">How are you?</textarea>
+          </div>
+          <div class="trans-panel" style="background:#f8fafc">
+            <label id="tgt-label">Balóchi Látini</label>
+            <div class="trans-output" id="tgt-text">taw chón ay?</div>
+          </div>
+        </div>
+        <div class="trans-footer">
+          <span class="trans-char" id="char-count">12 / 5000</span>
+          <div class="trans-quality"><span class="dot"></span> High confidence · Neural model</div>
+        </div>
+      </div>
+      <!-- Example chips -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:24px" class="fade-up">
+        <button class="btn-ghost" style="font-size:12px;padding:6px 14px" onclick="setExample('Good morning')">Good morning</button>
+        <button class="btn-ghost" style="font-size:12px;padding:6px 14px" onclick="setExample('Welcome.')">Welcome.</button>
+        <button class="btn-ghost" style="font-size:12px;padding:6px 14px" onclick="setExample('Thank you so much')">Thank you so much</button>
+        <button class="btn-ghost" style="font-size:12px;padding:6px 14px" onclick="setExample('What is your name?')">What is your name?</button>
+      </div>
+      <p style="font-size:13px;color:#94a3b8;text-align:center;margin-top:24px" class="fade-up">📡 This demo uses pre-loaded translations. The full app connects to the FastAPI backend for live neural translation.</p>
+    </div>
+  </section>
+</div>
+
+<!-- NLP TOOLKIT PAGE (iframe) -->
+<div id="page-nlp" class="page" style="display:none">
+  <div class="nlp-wrapper">
+    <iframe src="baloch-nlp-toolkit.html" title="Baloch NLP Toolkit"></iframe>
+  </div>
+</div>
+
+<!-- BALOCHI AI CHAT PAGE -->
+<div id="page-balochiai" class="page" style="display:none">
+  <div style="max-width:700px;margin:0 auto;padding:90px 20px 40px">
+    <div class="center" style="margin-bottom:32px">
+      <h1 class="fade-up" style="font-size:clamp(28px,5vw,40px);font-weight:800;margin-bottom:8px">BAIR AI</h1>
+      <p class="fade-up" style="color:#64748b;font-size:15px">Powered by BAIR</p>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chatMessages" style="min-height:280px;max-height:45vh;overflow-y:auto;margin-bottom:16px;padding:8px">
+      <div id="chatEmpty" class="center" style="padding:30px 0">
+        <p style="color:#94a3b8;font-size:14px;margin-bottom:20px">Ask anything — I respond in Balochi (Arabic + Látini)</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px;margin:0 auto">
+          <button class="btn-ghost" style="font-size:13px;padding:10px" onclick="sendChat('Hello, how are you?')">👋 Hello, how are you?</button>
+          <button class="btn-ghost" style="font-size:13px;padding:10px" onclick="sendChat('What is your name?')">🏷️ What is your name?</button>
+          <button class="btn-ghost" style="font-size:13px;padding:10px" onclick="sendChat('Tell me about Balochistan')">🏔️ About Balochistan</button>
+          <button class="btn-ghost" style="font-size:13px;padding:10px" onclick="sendChat('Write a short Balochi poem')">✍️ Write a poem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Input -->
+    <div style="display:flex;gap:8px;align-items:flex-end">
+      <input type="text" id="chatInput" placeholder="Type your message..." style="flex:1;padding:12px 16px;border:1px solid var(--border);border-radius:12px;font-size:15px;outline:none" onkeydown="if(event.key==='Enter')sendChatFromInput()" />
+      <button class="btn-primary" id="chatSendBtn" onclick="sendChatFromInput()" style="padding:12px">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      </button>
+    </div>
+    <p style="font-size:11px;color:#94a3b8;text-align:center;margin-top:8px">Preview uses demo responses. Run backend for real BAIR AI.</p>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <div class="logo-mark">B</div>
+          <div><div class="logo-text" style="color:#fff">BAIR</div><div class="logo-sub">Balochistan AI Research</div></div>
+        </div>
+        <p class="footer-desc">BAIR is an open-source organization dedicated to promoting the Balochi language and its heritage by empowering it with Artificial Intelligence.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Tools</h3>
+        <ul>
+          <li><a href="#" onclick="showPage('translate');return false">AI Translator</a></li>
+          <li><a href="#" onclick="showPage('nlp');return false">Baloch NLP Toolkit</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Organization</h3>
+        <ul>
+          <li><a href="#" onclick="showPage('about');return false">About Us</a></li>
+          <li><a href="https://github.com/BalochistanAIResearch" target="_blank">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 BAIR — Balochistan AI Research. All rights reserved.</p>
+      <p>Built for the Balochi community.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+var currentDir = 'en'; // 'en' = English→Balochi, 'bal' = Balochi→English
+
+// Mock translations for the demo
+var mockTranslations = {
+  'en': {
+    'How are you?': 'taw chón ay?',
+    'Good morning': 'sob baxair',
+    'Welcome.': 'wasshatkay!',
+    'Thank you so much': 'mennatwár',
+    'What is your name?': 'tai nam ché ent?',
+    'I love you': 'maná dost kan',
+    'Hello': 'halaw',
+    'Goodbye': 'rówanag'
+  },
+  'bal': {
+    'taw chón ay?': 'How are you?',
+    'sob baxair': 'Good morning',
+    'wasshatkay': 'Welcome.',
+    'mennatwár': 'Thank you so much',
+    'halaw': 'Hello'
+  }
+};
+
+function setDirection(dir) {
+  currentDir = dir;
+  document.getElementById('tab-en').classList.toggle('active', dir === 'en');
+  document.getElementById('tab-bal').classList.toggle('active', dir === 'bal');
+  document.getElementById('src-label').textContent = dir === 'en' ? 'English' : 'Balóchi Látini';
+  document.getElementById('tgt-label').textContent = dir === 'en' ? 'Balóchi Látini' : 'English';
+  var src = document.getElementById('src-text');
+  src.placeholder = dir === 'en' ? 'Type English text...' : 'Balochi Látini nebes...';
+  src.value = '';
+  document.getElementById('tgt-text').textContent = '';
+  document.getElementById('char-count').textContent = '0 / 5000';
+}
+
+function swapDirection() {
+  setDirection(currentDir === 'en' ? 'bal' : 'en');
+}
+
+function setExample(text) {
+  document.getElementById('src-text').value = text;
+  onInput();
+}
+
+function onInput() {
+  var text = document.getElementById('src-text').value;
+  document.getElementById('char-count').textContent = text.length + ' / 5000';
+  
+  // Mock translation lookup
+  var translations = mockTranslations[currentDir] || {};
+  var result = translations[text.trim()];
+  
+  if (!result) {
+    // Try partial match or show typing indicator
+    document.getElementById('tgt-text').innerHTML = '<span style="color:#94a3b8">Type a phrase from the examples chips above...</span>';
+  } else {
+    document.getElementById('tgt-text').textContent = result;
+  }
+}
+
+// Page navigation
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  var el = document.getElementById('page-' + page);
+  if (el) {
+    el.style.display = 'block';
+    window.scrollTo({top:0,behavior:'smooth'});
+    setTimeout(function() { triggerAnimations(); }, 100);
+  }
+  // Update active nav link
+  document.querySelectorAll('.nav-links a').forEach(function(a) { a.classList.remove('active'); });
+  var navMap = {'home':'nav-home','about':'nav-about','nlp':'nav-nlp','translate':'nav-translate'};
+  if (navMap[page]) {
+    var navEl = document.getElementById(navMap[page]);
+    if (navEl) navEl.classList.add('active');
+  }
+  // close mobile menu
+  document.getElementById('nav').classList.remove('open');
+}
+
+// Scroll animations
+function triggerAnimations() {
+  var els = document.querySelectorAll('.fade-up:not(.visible)');
+  els.forEach(function(el, i) {
+    setTimeout(function() { el.classList.add('visible'); }, i * 60);
+  });
+}
+
+// Intersection Observer
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, {threshold:0.1});
+
+document.querySelectorAll('.fade-up').forEach(function(el) { observer.observe(el); });
+
+// Init
+document.getElementById('nav-home').classList.add('active');
+triggerAnimations();
+
+// === BALOCHI AI CHAT ===
+var chatMessages = [];
+var chatLoading = false;
+
+// Mock responses (for preview without backend)
+var mockChatResponses = {
+  'Hello, how are you?': 'دروت دوست، تَو چُون اَنت؟ مَن وَت دُوست اَنت۔\n\nDrót dóst, taw chón ant? Man wassh ent.',
+  'What is your name?': 'مَنَی نَام بَ ای اَنت۔ مَن بَلُوچِستَان اَی رِسَرچ۔\n\nMani nám BAIR AI ent. Man Balochistán AI Resárch.',
+  'What is BAIR?': 'بَ ای بَلُوچِستَان اَی رِسَرچ اَنت۔ ہَما بَلُوچِی زُبَانَا اَی گَون بِدِیم کَنَگ۔\n\nBAIR Balochistán AI Resárch ent. Hamá Balóchi zobáná AI gón bedím kánag o bálánd kánag ent.',
+  'Tell me about Balochistan': 'بَلُوچِستَان وَتِی زَمِین اَنت۔ اِی دُونیاَءِ گِیش زَمِین اَنت۔ بَلُوچ وَتِی قَوم اَنت۔\n\nBalóchestán wati zemín ent. É donyáay gish zemín ent. Balóch wati qom ent.',
+  'Write a short Balochi poem': 'بَلُوچِی شَیر دِل، وَتِی زُبَانَا گُوَاز۔\nمَہرَابَان رَنجِیَا، شَیر تَرَانَا گُوَاز۔\nبَلُوچِستَان زَمِین، وَتِی دُوست اَنت۔\nآی زُبَان، آی رَنگ، وَتِی بُوت اَنت۔\n\nBalóchi shír del, wati zobáná gwáz.\nMahrábán ranjiyá, shír taráná gwáz.\nBalóchestán zemín, wati dóst ent.\nÁy zobán, áy rang, wati bút ent.',
+  'I love my language': 'مَن مَنَی زُبَانَا دُوست کَنَن۔ بَلُوچِی مَنَی زُبَان اَنت۔\n\nMan mani zobáná dóst kánán. Balóchi mani zobán ent.'
+};
+
+async function sendChatFromInput() {
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if (!text || chatLoading) return;
+  input.value = '';
+  await sendChat(text);
+}
+
+async function sendChat(text) {
+  if (chatLoading) return;
+  document.getElementById('chatInput').value = '';
+  
+  // Hide empty state
+  var empty = document.getElementById('chatEmpty');
+  if (empty) empty.style.display = 'none';
+
+  // Add user message
+  var container = document.getElementById('chatMessages');
+  var userDiv = document.createElement('div');
+  userDiv.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:12px';
+  userDiv.innerHTML = '<div style="background:linear-gradient(135deg,#0ea5b7,#14b8a6);color:#fff;padding:10px 16px;border-radius:16px 16px 4px 16px;max-width:80%;font-size:14px">' + escapeHtml(text) + '</div>';
+  container.appendChild(userDiv);
+  container.scrollTop = container.scrollHeight;
+
+  // Add loading indicator
+  chatLoading = true;
+  var loadDiv = document.createElement('div');
+  loadDiv.id = 'chatLoading';
+  loadDiv.style.cssText = 'display:flex;justify-content:flex-start;margin-bottom:12px';
+  loadDiv.innerHTML = '<div style="background:#fff;border:1px solid #e2e8f0;padding:12px 16px;border-radius:16px 4px 16px 16px"><div style="display:flex;gap:4px"><span style="width:8px;height:8px;background:#0ea5b7;border-radius:50%;animation:bounce 1s infinite"></span><span style="width:8px;height:8px;background:#0ea5b7;border-radius:50%;animation:bounce 1s infinite;animation-delay:.15s"></span><span style="width:8px;height:8px;background:#0ea5b7;border-radius:50%;animation:bounce 1s infinite;animation-delay:.3s"></span></div></div>';
+  container.appendChild(loadDiv);
+  container.scrollTop = container.scrollHeight;
+
+  // Try real backend first
+  var response = null;
+  try {
+    var res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ message: text, history: chatMessages.slice(-10) })
+    });
+    var data = await res.json();
+    if (data.status === 'success' && data.response) {
+      response = data.response;
+    }
+  } catch(e) {
+    // Backend not available, use mock
+  }
+
+  // Remove loading
+  var ld = document.getElementById('chatLoading');
+  if (ld) ld.remove();
+  chatLoading = false;
+
+  // If no real response, use mock
+  if (!response) {
+    response = mockChatResponses[text] || 'بَعضی وَقت بَلُوچِی جَوَاب مَہ نَہ۔\n\nBaézí wakt Balóchi jawáb ma ná.\n(Backend required for full AI responses.)';
+    // Simulate delay
+    await new Promise(r => setTimeout(r, 500));
+  }
+
+  // Add assistant message
+  chatMessages.push({ role: 'user', text: text });
+  chatMessages.push({ role: 'model', text: response });
+
+  var aiDiv = document.createElement('div');
+  aiDiv.style.cssText = 'display:flex;justify-content:flex-start;margin-bottom:12px';
+  
+  // Format response: split by lines, detect Arabic vs Látini
+  var lines = response.split('\n').filter(function(l) { return l.trim(); });
+  var html = '';
+  lines.forEach(function(line) {
+    var isLatin = /[a-zA-Záéíóú]/.test(line) && !/[\u0600-\u06FF]/.test(line);
+    if (isLatin) {
+      html += '<div style="font-style:italic;color:#64748b;margin-top:4px;font-size:14px">' + escapeHtml(line) + '</div>';
+    } else {
+      html += '<div style="direction:rtl;font-family:Noto Nastaliq Urdu,sans-serif;font-size:16px;line-height:1.8">' + escapeHtml(line) + '</div>';
+    }
+  });
+  
+  aiDiv.innerHTML = '<div style="background:#fff;border:1px solid #e2e8f0;padding:12px 16px;border-radius:4px 16px 16px 16px;max-width:85%">' + html + '</div>';
+  container.appendChild(aiDiv);
+  container.scrollTop = container.scrollHeight;
+}
+
+function escapeHtml(s) {
+  var div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
