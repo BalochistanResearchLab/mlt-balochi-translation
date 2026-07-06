@@ -7,6 +7,8 @@ import BalochiChatPage from './components/BalochiChatPage';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import Feedback from './components/Feedback';
+import OcrPage from './components/OcrPage';
+import AsrPage from './components/AsrPage';
 
 function App() {
   return (
@@ -21,9 +23,12 @@ function App() {
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/ocr" element={<OcrPage />} />
+          <Route path="/asr" element={<AsrPage />} />
         </Routes>
       </Layout>
     </Router>
+  
   );
 }
 

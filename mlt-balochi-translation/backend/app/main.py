@@ -23,10 +23,12 @@ from app.api.endpoints import feedback as feedback_router
 from app.api.endpoints import auth as auth_router
 from app.api.endpoints import conversations as conversations_router
 from app.api.endpoints import bair_ai as bair_router
-# from app.api.endpoints import datasets as datasets_router # Removed datasets router
+from app.api.endpoints import ocr as ocr_router
+from app.api.endpoints import asr as asr_router
 from app.core.database import engine
 from app.models.models import Base
 from services.translator import translator_service # type: ignore
+
 
 
 # Configure basic logging
@@ -116,9 +118,8 @@ async def generic_error_handler(request: Request, exc: Exception):
 # app.include_router(auth_router.router) # Commented out auth router
 app.include_router(feedback_router.router)
 app.include_router(bair_router.router)
-# app.include_router(conversations_router.router)
-# app.include_router(datasets_router.router) # Removed datasets router
-
+app.include_router(ocr_router.router)
+app.include_router(asr_router.router)
 
 # Health endpoints
 @app.get("/", tags=["Health"])

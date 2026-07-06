@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api", tags=["bair-ai"])
 # ==========================================
 # CHANGED TO GEMMA 3N (Highly efficient for CPU!)
 # ==========================================
-HF_MODEL_ID = os.getenv("BAIR_MODEL_ID", "google/mt5-small")
+HF_MODEL_ID = os.getenv("BAIR_MODEL_ID", None)
 
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
 

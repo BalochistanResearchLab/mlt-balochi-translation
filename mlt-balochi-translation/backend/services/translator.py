@@ -4,6 +4,11 @@ from pathlib import Path
 from typing import Literal
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+import os
+
+
+HF_TOKEN = os.getenv("HF_TOKEN")
+
 
 # ── MODEL CONFIG ──────────────────────────────────────────────────────────────
 MODELS_CONFIG = {
