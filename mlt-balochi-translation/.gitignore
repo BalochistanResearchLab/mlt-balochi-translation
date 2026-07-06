@@ -22,4 +22,4 @@ build/
 # Env
 .env
 .env.*
-**/tesseract_balochi_latini_ocr/
+../tesseract_balochi_latini_ocr/
